@@ -38,6 +38,7 @@ public static class CommandAvailabilityReader
         float work = 0f;
         int population = 0;
         string lockedReason = null;
+        bool modern = em.HasComponent<ModernWarfare.Person>(source) || em.HasComponent<ModernWarfare.ModernStructure>(source);
         bool completed = false;
         var registry = em.GetBuffer<RegistryBlobElement>(registryEntity, true);
         if (isBuild)
@@ -55,6 +56,10 @@ public static class CommandAvailabilityReader
             int index = definition.Value.Base.PrefabIndex;
             if (index < 0 || index >= prefabs.Length) return new CommandAvailability(false, "Building prefab unavailable");
             var prefab = prefabs[index].Prefab;
+            if (modern && !ModernWarfare.ModernRules.IsRecruit(em, source)) lockedReason = "Chi tan binh duoc xay";
+            if (modern && !ModernWarfare.Staffing.CanPlace(em, playerId, prefab))
+                lockedReason = em.HasComponent<ModernWarfare.ModernStructure>(prefab) && em.GetComponentData<ModernWarfare.ModernStructure>(prefab).Kind == ModernWarfare.Structure.Tent
+                    ? "Leu: chi phe B, can Phong nghien cuu, toi da 2" : "Can nghien cuu Co gioi co ban";
             if (!em.Exists(prefab) || !em.HasComponent<Prefab>(prefab) || !em.HasComponent<BuildingComponent>(prefab) ||
                 !em.HasComponent<EntityOwner>(prefab) || !em.HasComponent<EntityHealth>(prefab) ||
                 !em.HasBuffer<EntityResourceCost>(prefab)) return new CommandAvailability(false, "Building prefab unavailable");
@@ -107,7 +112,7 @@ public static class CommandAvailabilityReader
 
         if (!math.isfinite(work) || work <= 0f) return new CommandAvailability(false, "Invalid work data");
         if (!ValidCosts(costs)) return new CommandAvailability(false, "Invalid cost data");
-        string costText = FormatCosts(costs);
+        string costText = FormatCosts(costs, modern);
         var detail = new StringBuilder();
         if (isBuild) detail.Append("Choose a location. Terrain and occupancy are checked during placement.");
         else
@@ -135,6 +140,8 @@ public static class CommandAvailabilityReader
             reason = "Under construction";
         if (reason == null && !isBuild && em.GetBuffer<ProductionQueueElement>(source, true).Length >=
             em.GetComponentData<EntityWork>(source).JobCapacity) reason = "Production queue full";
+        if (reason == null && modern && !isBuild && offer.Kind == ProductionKind.Train && !ModernWarfare.ModernRules.CanRecruit(em, source, playerId))
+            reason = "Nhan luc day (gom ca hang tuyen)";
         if (reason == null && !ResourcePayment.CanAfford(em, playerId, costs)) reason = "Not enough resources";
         return new CommandAvailability(reason == null, reason ?? "Available", costText, detail.ToString(),
             completed && reason == "Research completed");
@@ -150,14 +157,14 @@ public static class CommandAvailabilityReader
         return true;
     }
 
-    private static string FormatCosts(NativeList<ResourcePair> costs)
+    private static string FormatCosts(NativeList<ResourcePair> costs, bool modern)
     {
         var text = new StringBuilder();
         foreach (var cost in costs)
         {
             if (cost.Amount <= 0f) continue;
             if (text.Length > 0) text.Append(" / ");
-            text.Append(cost.Type).Append(' ').Append(cost.Amount.ToString("0.##", CultureInfo.CurrentCulture));
+            text.Append(modern && cost.Type == ResourceType.Gold ? "Tinh thach" : cost.Type.ToString()).Append(' ').Append(cost.Amount.ToString("0.##", CultureInfo.CurrentCulture));
         }
         return text.Length == 0 ? "Cost: Free" : "Cost: " + text;
     }

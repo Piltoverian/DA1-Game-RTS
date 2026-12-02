@@ -1,0 +1,2 @@
+PASS: animated prefab baking/local bootstrap12; person moved >=1.5m with 10 distinct rendered gait frames, HP/population unchanged; fixture combat profession and enemy target exercised a real projectile and damage plus attack pose; fixture HP0 removed gameplay root/population immediately while death presentation survived, then expired. AI disabled. Fixture is animation coverage, not paid training/pathing acceptance.
+Runtime errors: 0

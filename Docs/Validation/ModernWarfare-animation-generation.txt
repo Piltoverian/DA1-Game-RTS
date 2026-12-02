@@ -1,0 +1,1 @@
+Generated procedural prototype poses for infantry, profession equipment, light-vehicle wheels/turret, tank tread overlays/turret and defense base/turret. No external rig/clip assets were supplied. Source meshes and gameplay footprints are retained.

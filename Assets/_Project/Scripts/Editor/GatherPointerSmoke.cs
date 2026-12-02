@@ -60,6 +60,22 @@ public static class GatherPointerSmoke
                 if (local.Length < 3) throw new Exception("Three local workers required");
                 using var resourceQuery = em.CreateEntityQuery(typeof(ResourceNodeData), typeof(LocalTransform));
                 using var resources = resourceQuery.ToEntityArray(Allocator.Temp);
+                // Exercise ordinary movement to reveal fixture resources before pointer picking.
+                // Camera movement alone must not reveal a resource or bypass FOW.
+                bool scouting = false; int scoutIndex = 0;
+                foreach (var kind in new[] { ResourceType.Gold, ResourceType.Wood, ResourceType.Food })
+                {
+                    if (resources.Any(e => !em.HasComponent<ResourceNodePendingConfig>(e) &&
+                        em.GetComponentData<ResourceNodeData>(e).Type == kind && FogOrderRules.IsVisible(em, owner, e)))
+                    { scoutIndex++; continue; }
+                    var worker = local[scoutIndex++]; var position = em.GetComponentData<LocalTransform>(worker).Position;
+                    var nearest = resources.ToArray().Where(e => !em.HasComponent<ResourceNodePendingConfig>(e) && em.GetComponentData<ResourceNodeData>(e).Type == kind)
+                        .OrderBy(e => math.distancesq(position, em.GetComponentData<LocalTransform>(e).Position)).First();
+                    if (!em.IsComponentEnabled<MoveOverride>(worker)) CommandDataHelper.AddCommandToQueue(em, owner, worker, CommandType.Move,
+                        position: em.GetComponentData<LocalTransform>(nearest).Position);
+                    scouting = true;
+                }
+                if (scouting) return;
                 int i = 0;
                 foreach (ResourceType type in new[] { ResourceType.Gold, ResourceType.Wood, ResourceType.Food })
                 {
@@ -69,7 +85,7 @@ public static class GatherPointerSmoke
                     try
                     {
                         Entity node = Entity.Null; Vector2 point = default;
-                        foreach (var candidate in resources.ToArray().Where(e => !em.HasComponent<ResourceNodePendingConfig>(e) && em.GetComponentData<ResourceNodeData>(e).Type == type)
+                        foreach (var candidate in resources.ToArray().Where(e => !em.HasComponent<ResourceNodePendingConfig>(e) && em.GetComponentData<ResourceNodeData>(e).Type == type && FogOrderRules.IsVisible(em, owner, e))
                             .OrderBy(e => math.distancesq(position, em.GetComponentData<LocalTransform>(e).Position)))
                         {
                             var transform = em.GetComponentData<LocalTransform>(candidate);

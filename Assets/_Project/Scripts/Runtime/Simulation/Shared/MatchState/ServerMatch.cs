@@ -37,7 +37,8 @@ public static class ServerMatch
 
         // Game includes the shared Live bit, so testing != 0 would also accept
         // Editor/server/client worlds. Require all bits of Game for local play.
-        return (flags & WorldFlags.Game) == WorldFlags.Game;
+        return (flags & WorldFlags.Game) == WorldFlags.Game
+            && (!Cache.Data.Initialized || Cache.Data.Owner != state.WorldUnmanaged.SequenceNumber || Cache.Data.Phase != MatchPhase.Finished);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

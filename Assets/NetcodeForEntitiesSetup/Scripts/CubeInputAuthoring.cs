@@ -50,6 +50,11 @@ namespace Unity.Multiplayer.Center.NetcodeForEntitiesSetup
     [UpdateInGroup(typeof(GhostInputSystemGroup))]
     public partial struct SampleCubeInput : ISystem
     {
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<CubeInput>();
+        }
+
         /// <summary>
         /// Sets the cube input data based on the pressed keys.
         /// </summary>
@@ -57,6 +62,8 @@ namespace Unity.Multiplayer.Center.NetcodeForEntitiesSetup
         public void OnUpdate(ref SystemState state)
         {
 #if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current == null)
+                return;
             var left = Keyboard.current.aKey.isPressed;
             var right = Keyboard.current.dKey.isPressed;
             var down = Keyboard.current.sKey.isPressed;

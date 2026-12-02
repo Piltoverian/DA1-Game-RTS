@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a821538914da5a4b89f97bcc823bcfe, type: 3}
+  m_Name: TankBase
+  m_EditorClassIdentifier: Assembly-CSharp::BasedSO
+  ID: mw.tank
+  Name: Xe tang
+  MaxHP: 800
+  VisionRadiusCells: 10
+  Icon: {fileID: 21300000, guid: 4a7ac97d761592f439967ee8c08a5247, type: 3}
+  Prefab: {fileID: 3382223461976398644, guid: 24173fce6c458884b9b531ae35b9cb6f, type: 3}
+  WorkRate: 1
+  JobCapacity: 5
+  Abilities:
+  - {fileID: 11400000, guid: 06481da2e4878554da7857aede51dffe, type: 2}
+  Jobs: []

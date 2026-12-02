@@ -53,6 +53,8 @@ public partial struct BuildingCancelSystem : ISystem
                 float current = em.GetComponentData<BuildingConstruction>(req.BuildingEntity).CompletedWork;
                 if (math.isfinite(total) && total > 0f && math.isfinite(current))
                     refundRate = 1f - math.saturate(current / total);
+                if (em.HasComponent<ModernWarfare.ModernStructure>(req.BuildingEntity)
+                    && ModernWarfare.ModernRules.TryRules(em, out var modernRules)) refundRate = modernRules.ConstructionRefund;
             }
 
             // Mark immediately so duplicate cancellation requests cannot refund the same building twice.

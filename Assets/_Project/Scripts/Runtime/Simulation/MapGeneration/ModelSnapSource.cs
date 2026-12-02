@@ -41,12 +41,16 @@ public struct ModelSnapSource : IComponentData
         Bounds result=default;
         bool found=false;
         var toRoot=owner.transform.worldToLocalMatrix;
+        foreach(var declared in owner.GetComponentsInChildren<ModernWarfare.ModernMotionBoundsAuthoring>(true))
+            Include(declared.RestBounds,toRoot*declared.transform.localToWorldMatrix);
         foreach(var filter in owner.GetComponentsInChildren<MeshFilter>(true)){
+            if(filter.GetComponentInParent<ModernWarfare.ModernMotionBoundsAuthoring>())continue;
             var renderer=filter.GetComponent<MeshRenderer>();
             if(!renderer||!renderer.enabled||!filter.sharedMesh||filter.GetComponentInParent<HealthBarAuthoring>())continue;
             Include(filter.sharedMesh.bounds,toRoot*filter.transform.localToWorldMatrix);
         }
         foreach(var renderer in owner.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+            if(renderer.GetComponentInParent<ModernWarfare.ModernMotionBoundsAuthoring>())continue;
             if(!renderer.enabled||!renderer.sharedMesh||renderer.GetComponentInParent<HealthBarAuthoring>())continue;
             Include(renderer.localBounds,toRoot*renderer.transform.localToWorldMatrix);
         }

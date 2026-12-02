@@ -83,8 +83,10 @@ public sealed class PlayableSessionController : MonoBehaviour
             var setup = camera.GetComponent<IsometricTerrainCamera>(); if (setup != null) { setup.size = 23; setup.Apply(); }
             framed = true;
         }
-        objective.text = "OBJECTIVE: Destroy the enemy TownHall  |  Enemy HP: " +
-            Mathf.CeilToInt(em.GetComponentData<EntityHealth>(enemy).CurrentHP) +
+        string enemyHealth = FogOrderRules.IsVisible(em, local, enemy)
+            ? Mathf.CeilToInt(em.GetComponentData<EntityHealth>(enemy).CurrentHP).ToString()
+            : "unknown (outside vision)";
+        objective.text = "OBJECTIVE: Destroy the enemy TownHall  |  Enemy HP: " + enemyHealth +
             "\nGather resources → build Barracks / defenses → train soldiers. Right-click to give orders.";
         if (enableOpponent) opponent.Tick(em, enemyPlayer, enemy, home, elapsed);
     }

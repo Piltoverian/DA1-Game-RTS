@@ -1,0 +1,2 @@
+PASS: new UI sprites loaded in local Play Mode; selected recruit portrait resolves to Recruit soldier, career fixture changes to Medic portrait; captured Game View HUD screens; movement >=1.5m, HP100/pop12 retained. AI disabled. Career change is a visual fixture, not paid training acceptance.
+Runtime errors: 0

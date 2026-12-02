@@ -1,0 +1,1 @@
+PASS: 21 model-rendered UI sprites; 11 Modern Warfare definition portraits, recruit job and both faction icons assigned. Recruit icon does not reference the legacy Worker zombie.

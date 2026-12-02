@@ -1,0 +1,32 @@
+RUNNING
+Phase: 2
+PASS: paid career orders and laboratory construction issued; no resources or progress injected.
+PASS: laboratory completed, actual trained researcher assigned, basic mechanization paid.
+Simulation 144.8s | Funds 335 | Research BasicMechanization 90.0s, staff 0, basic False
+Researcher: Working, arrived False, Dang den vi tri lam viec
+Position float3(48.37572f, 1.020621f, 7.508912f), move True applied True goal float3(49.74467f, 1.020621f, 5.404976f), agent True/None, resolved float3(49.74467f, 1.020621f, 5.404976f)
+Lab float3(53.75f, 1.020621f, 1.25f), bounds float2(-3.75f, -3.75f) / float2(3.75f, 3.75f)
+Velocity float3(-0.01067505f, 0f, 0.002805398f), preferred float3(1.767767f, 0f, -1.767767f), radius 0.46875, neighbors 7, stuck 92.7
+Grid origin float3(-80f, -1.110223E-16f, -80f), size 1.25, worker cell int2(102, 70), goal clear True, direct clear False
+Flow cost 26, direction float2(0.7071068f, -0.7071068f)
+.....##
+.....##
+.....##
+.....##
+.......
+####...
+####.##
+Nearby person 330 float3(49.53674f, 1.020621f, 5.082485f) DirectOrder
+Nearby person 294 float3(51.875f, 1.020621f, 6.875f) Idle
+Nearby person 285 float3(50.7468f, 1.020621f, 5.573622f) Idle
+Nearby person 249 float3(50.77288f, 1.020621f, 6.782515f) DirectOrder
+Nearby person 276 float3(49.22f, 1.020621f, 6.122525f) Idle
+Nearby person 267 float3(47.61565f, 1.020621f, 6.72f) Idle
+Nearby person 240 float3(49.44458f, 1.020621f, 7.186584f) DirectOrder
+Miner 303: ReturningDepot, cargo 10, enabled True, 
+Miner 312: GoingToNode, cargo 0, enabled True, 
+Miner 321: ReturningDepot, cargo 10, enabled True, 
+Miner 330: GoingToNode, cargo 0, enabled True, 
+Miner 230: Gathering, cargo 0, enabled True, 
+Miner 240: GoingToNode, cargo 0, enabled True, 
+ERRORS:

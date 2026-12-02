@@ -1,5 +1,6 @@
 using Unity.Collections;
 using Unity.Entities;
+using Unity.NetCode;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -73,6 +74,21 @@ public static class FogOrderRules
     public static bool IsVisible(EntityManager em, int player, Entity entity)
     {
         if (!em.Exists(entity) || !em.HasComponent<LocalTransform>(entity)) return false;
+        if (em.World.IsClient())
+        {
+            var receiver = em.World.GetExistingSystemManaged<TerrainNetworkReceiveSystem>();
+            if (receiver == null || !receiver.View.Ready || !PlayerNetwork.TryLocal(em.World, out _, out var identity)
+                || identity.PlayerId != player) return false;
+            var view = receiver.View; var clientGrid = view.Grid;
+            var position = em.GetComponentData<LocalTransform>(entity).Position;
+            int2 first = GridHelper.WorldToGrid(position, clientGrid), last = first;
+            if (em.HasComponent<BlockageData>(entity) && !PlayerSpawnPlacement.TryFootprint(clientGrid, position,
+                em.GetComponentData<BlockageData>(entity).LocalRect, out first, out last)) return false;
+            for (int y = math.max(0, first.y); y <= math.min(clientGrid.height - 1, last.y); y++)
+            for (int x = math.max(0, first.x); x <= math.min(clientGrid.width - 1, last.x); x++)
+                if (view.IsCellVisible(y * clientGrid.width + x)) return true;
+            return false;
+        }
         if (!HasFog(em)) return true;
         if (!TryGrid(em, out _, out var grid)) return false;
         var pos = em.GetComponentData<LocalTransform>(entity).Position;

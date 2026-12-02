@@ -30,6 +30,7 @@ public static class PlayableLoopTools
                 case "play": EditorApplication.EnterPlaymode(); break;
                 case "stop": SessionState.SetBool("RTS.PlayableLoopSmoke", false); EditorApplication.ExitPlaymode(); break;
                 case "refresh": AssetDatabase.Refresh(); break;
+                case "flow-checks": FlowReadinessChecks.RunAll(); break;
                 case "content": BuildingContentVerification.Verify(); break;
                 case "setup": PlayableDemoSetup.Prepare(); break;
                 case "smoke": PlayableLoopSmoke.Begin(); break;

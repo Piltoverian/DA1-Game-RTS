@@ -196,7 +196,7 @@ public partial struct WorkerGatherSystem : ISystem
             || !NodeReachable(targetNode, workerIsland, grid, ref transformLookup, ref blockageLookup, ref nodeSpatialCache))
         {
             float3 searchCenter = math.lengthsq(targetCache.ValueRO.lastTargetPosition) > 0.001f ? targetCache.ValueRO.lastTargetPosition : workerPos;
-            Entity altNode = FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
+            Entity altNode = em.HasComponent<ModernWarfare.Person>(workerEntity) ? Entity.Null : FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
             if (altNode != Entity.Null)
             {
                 gather.ValueRW.TargetNode = altNode;
@@ -215,6 +215,7 @@ public partial struct WorkerGatherSystem : ISystem
                     StopMoving(ref ecb, workerEntity, ref agentLookup, ref steeringLookup);
                     gather.ValueRW.TargetNode = Entity.Null;
                     targetCache.ValueRW.targetEntity = Entity.Null;
+                    ModernWarfare.ModernRules.Warn(em, workerEntity, "Mo can hoac khong co duong; hay giao lai");
                     gather.ValueRW.State = WorkerGatherState.Idle;
                 }
                 return;
@@ -225,7 +226,8 @@ public partial struct WorkerGatherSystem : ISystem
         {
             gather.ValueRW.TargetNode = Entity.Null;
             targetCache.ValueRW.targetEntity = Entity.Null;
-            gather.ValueRW.State = WorkerGatherState.Idle;
+            ModernWarfare.ModernRules.Warn(em, workerEntity, "Mo can hoac khong co duong; hay giao lai");
+                    gather.ValueRW.State = WorkerGatherState.Idle;
             StopMoving(ref ecb, workerEntity, ref agentLookup, ref steeringLookup);
             return;
         }
@@ -249,6 +251,7 @@ public partial struct WorkerGatherSystem : ISystem
         if (HasReachedTarget(workerPos, targetNode, rawNodePos, reach * reach, ref blockageLookup))
         {
             StopMoving(ref ecb, workerEntity, ref agentLookup, ref steeringLookup);
+            if (!ModernWarfare.ModernRules.MineSlotAvailable(em, workerEntity, targetNode)) return;
             gather.ValueRW.State = WorkerGatherState.Gathering;
             gather.ValueRW.GatherTimer = gather.ValueRO.GatherTime;
         }
@@ -286,7 +289,7 @@ public partial struct WorkerGatherSystem : ISystem
             else
             {
                 float3 searchCenter = math.lengthsq(targetCache.ValueRO.lastTargetPosition) > 0.001f ? targetCache.ValueRO.lastTargetPosition : workerPos;
-                Entity altNode = FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
+                Entity altNode = em.HasComponent<ModernWarfare.Person>(workerEntity) ? Entity.Null : FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
                 if (altNode != Entity.Null)
                 {
                     gather.ValueRW.TargetNode = altNode;
@@ -306,6 +309,7 @@ public partial struct WorkerGatherSystem : ISystem
                     StopMoving(ref ecb, workerEntity, ref agentLookup, ref steeringLookup);
                     gather.ValueRW.TargetNode = Entity.Null;
                     targetCache.ValueRW.targetEntity = Entity.Null;
+                    ModernWarfare.ModernRules.Warn(em, workerEntity, "Mo can hoac khong co duong; hay giao lai");
                     gather.ValueRW.State = WorkerGatherState.Idle;
                 }
             }
@@ -382,9 +386,16 @@ public partial struct WorkerGatherSystem : ISystem
             if (targetDepot == Entity.Null)
             {
                 StopMoving(ref ecb, workerEntity, ref agentLookup, ref steeringLookup);
+                if (em.HasComponent<ModernWarfare.Person>(workerEntity))
+                {
+                    ModernWarfare.ModernRules.Warn(em, workerEntity, "Khong co diem nop / Dang giu Tinh thach");
+                    gather.ValueRW.State = WorkerGatherState.ReturningDepot;
+                    return;
+                }
                 gather.ValueRW.TargetNode = Entity.Null;
                 targetCache.ValueRW.targetEntity = Entity.Null;
-                gather.ValueRW.State = WorkerGatherState.Idle;
+                ModernWarfare.ModernRules.Warn(em, workerEntity, "Mo can hoac khong co duong; hay giao lai");
+                    gather.ValueRW.State = WorkerGatherState.Idle;
                 return;
             }
         }
@@ -432,7 +443,7 @@ public partial struct WorkerGatherSystem : ISystem
             else
             {
                 float3 searchCenter = math.lengthsq(targetCache.ValueRO.lastTargetPosition) > 0.001f ? targetCache.ValueRO.lastTargetPosition : workerPos;
-                Entity altNode = FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
+                Entity altNode = em.HasComponent<ModernWarfare.Person>(workerEntity) ? Entity.Null : FindNearestNodeSpatial(searchCenter, gather.ValueRO.CurrentResourceType, workerIsland, grid, ref nodeSpatialCache, em, viewer);
                 if (altNode != Entity.Null)
                 {
                     gather.ValueRW.TargetNode = altNode;
@@ -452,6 +463,7 @@ public partial struct WorkerGatherSystem : ISystem
                     gather.ValueRW.TargetNode = Entity.Null;
                     gather.ValueRW.TargetDepot = Entity.Null;
                     targetCache.ValueRW.targetEntity = Entity.Null;
+                    ModernWarfare.ModernRules.Warn(em, workerEntity, "Mo can hoac khong co duong; hay giao lai");
                     gather.ValueRW.State = WorkerGatherState.Idle;
                 }
             }

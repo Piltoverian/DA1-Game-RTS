@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a77d33d508073d42b6ba4737ea0c0f7, type: 3}
+  m_Name: Rules
+  m_EditorClassIdentifier: Assembly-CSharp::ModernWarfare.ModernWarfareConfig
+  PopulationLimit: 50
+  StartingPeople: 12
+  StartingCrystal: 1800
+  MineSlots: 6
+  CarryCapacity: 10
+  LoadSeconds: 6
+  HomeMineStock: 6000
+  ExpansionMineStock: 4000
+  RecruitCost: 50
+  RecruitSeconds: 6
+  HeadquartersCost: 500
+  HeadquartersSeconds: 35
+  DepotCost: 150
+  DepotSeconds: 12
+  BarracksCost: 200
+  BarracksSeconds: 16
+  CareerCost: 25
+  LearnSeconds: 4
+  ChangeSeconds: 6
+  RevertSeconds: 2
+  ConstructionRefund: 0.75
+  LaboratoryCost: 250
+  LaboratorySeconds: 18
+  WorkshopCost: 300
+  WorkshopSeconds: 20
+  MedicalCost: 200
+  MedicalSeconds: 16
+  BasicMechanizationCost: 150
+  BasicMechanizationSeconds: 30
+  HeavyMechanizationCost: 350
+  HeavyMechanizationSeconds: 60
+  ResearchTwoStaffRate: 1.75
+  ResearchThreeStaffRate: 2.25
+  MedicHealPerSecond: 8
+  MedicRange: 3
+  HealDamageDelay: 3
+  MedicalHealPerSecond: 12
+  LightVehicleCost: 180
+  TankCost: 450
+  LightVehicleSeconds: 14
+  TankSeconds: 30
+  FactoryTwoStaffRate: 1.5
+  BoardSeconds: 1.25
+  FastBoardSeconds: 0.75
+  WorkshopCrewRadius: 8
+  RecoveryCost: 150
+  RecoverySeconds: 20
+  ModeSwitchSeconds: 1.5
+  RecoverySpeed: 0.8
+  TentCost: 120
+  TentLimit: 2
+  TentSeconds: 10
+  TentTrainingMultiplier: 1.5
+  AntiTankCost: 40
+  TurretCost: 150
+  AntiTankSeconds: 4
+  TurretSeconds: 12
+  RifleToTankMultiplier: 0.25
+  AntiTankToPersonMultiplier: 0.3
+  RepairHPPerSecond: 20
+  CrystalPerRepairHP: 0.1
+  CaptureSeconds: 3
+  PersonSpeed: 2.5
+  HeadquartersHP: 1000
+  BarracksHP: 700
+  DepotHP: 450
+  VisionCells: 10
+  StaffedBuildingHP: 700
+  MedicalRange: 8
+  LightVehicleSpeed: 4
+  TankSpeed: 2.5

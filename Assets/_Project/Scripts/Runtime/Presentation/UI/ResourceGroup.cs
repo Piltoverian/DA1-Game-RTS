@@ -86,9 +86,17 @@ public class ResourceGroup : UIComponent
 
     protected override void OnContextUnavailable() => ClearInfo();
 
+    private void LateUpdate()
+    {
+        if (!TryGetPlayer(out var manager) ||
+            PlayerContextHelper.GetPlayerContextEntity(manager, playerId, out var entity, out var context) != FunctionResult.Success)
+        { ClearInfo(); return; }
+        OnPlayerSnapshot(manager, entity, context);
+    }
+
     public void OnResourceChange(ResourceChangeEvent eventData)
     {
-        if (playerId >= 0 && eventData != null && eventData.playerId == playerId)
+        if (eventData != null && TryGetPlayer(out _) && eventData.playerId == playerId)
         {
             EnsureCells();
             foreach (var cell in cells)

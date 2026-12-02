@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a821538914da5a4b89f97bcc823bcfe, type: 3}
+  m_Name: HeadquartersBase
+  m_EditorClassIdentifier: Assembly-CSharp::BasedSO
+  ID: mw.headquarters
+  Name: So chi huy
+  MaxHP: 1000
+  VisionRadiusCells: 10
+  Icon: {fileID: 21300000, guid: bfa94c0d2c366a7428bc79edd895731d, type: 3}
+  Prefab: {fileID: 7625297489629590005, guid: 467e0dd1543d68d4a8fefde252d7e61a, type: 3}
+  WorkRate: 1
+  JobCapacity: 5
+  Abilities:
+  - {fileID: 11400000, guid: ff02395f039fb2d45ba8d9e7ecca61d9, type: 2}
+  Jobs: []

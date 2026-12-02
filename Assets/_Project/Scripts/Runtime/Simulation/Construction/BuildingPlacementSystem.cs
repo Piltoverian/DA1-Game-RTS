@@ -70,12 +70,14 @@ public partial struct BuildingPlacementSystem : ISystem
                 foreach (var entry in em.GetBuffer<PlaceBuildingWorkerElement>(reqEntity))
                 {
                     if (!CommandAuthority.CanControl(em, req.PlayerId, entry.WorkerEntity)
+                        || !ModernWarfare.ModernRules.IsRecruit(em, entry.WorkerEntity)
                         || (req.BuildOrder != Entity.Null && !NetworkBuildOrders.Current(em, entry.WorkerEntity, req.BuildOrder))
                         || !em.HasBuffer<BuildOffer>(entry.WorkerEntity)) continue;
                     foreach (var offer in em.GetBuffer<BuildOffer>(entry.WorkerEntity))
                         if (offer.DefinitionID == em.GetComponentData<BuildingComponent>(req.PrefabEntity).DefinitionID) allowed = true;
                 }
             if (!allowed) { ecb.DestroyEntity(reqEntity); continue; }
+            if (!ModernWarfare.Staffing.CanPlace(em, req.PlayerId, req.PrefabEntity)) { ecb.DestroyEntity(reqEntity); continue; }
 
             using var costs = new NativeList<ResourcePair>(Allocator.Temp);
             foreach (var cost in em.GetBuffer<EntityResourceCost>(req.PrefabEntity))

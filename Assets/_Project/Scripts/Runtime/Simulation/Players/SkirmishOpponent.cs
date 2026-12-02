@@ -42,11 +42,21 @@ public sealed class SkirmishOpponent
                 foreach (var resource in resources)
                 {
                     var data = em.GetComponentData<ResourceNodeData>(resource);
-                    if (data.Type != wanted || data.Amount <= 0 || em.HasComponent<ResourceNodePendingConfig>(resource)) continue;
+                    if (data.Type != wanted || data.Amount <= 0 || em.HasComponent<ResourceNodePendingConfig>(resource) ||
+                        !FogOrderRules.IsVisible(em, player, resource)) continue;
                     float d = math.distancesq(position, em.GetComponentData<LocalTransform>(resource).Position);
                     if (d < distance) { nearest = resource; distance = d; }
                 }
                 if (nearest != Entity.Null) CommandDataHelper.AddCommandToQueue(em, player, worker, CommandType.TargetTo, targetEntity: nearest);
+                else if (!em.IsComponentEnabled<MoveOverride>(worker))
+                {
+                    // Scout around our own start instead of reading undiscovered resource positions.
+                    float angle = i * 2.399963f + math.floor(elapsed / 18f) * .8f;
+                    float radius = 16f + math.min(30f, elapsed * .15f);
+                    var origin = em.GetComponentData<LocalTransform>(home).Position;
+                    CommandDataHelper.AddCommandToQueue(em, player, worker, CommandType.Move,
+                        position: origin + new float3(math.cos(angle), 0, math.sin(angle)) * radius);
+                }
             }
         }
         if (!barracks && workers.Count > 0 && elapsed >= nextBuild)
@@ -77,7 +87,10 @@ public sealed class SkirmishOpponent
         if (elapsed >= nextRaid && army.Count >= 3 && em.Exists(target))
         {
             nextRaid = elapsed + 35;
-            foreach (var soldier in army) CommandDataHelper.AddCommandToQueue(em, player, soldier, CommandType.TargetTo, targetEntity: target);
+            bool visible = FogOrderRules.IsVisible(em, player, target);
+            foreach (var soldier in army) CommandDataHelper.AddCommandToQueue(em, player, soldier,
+                visible ? CommandType.TargetTo : CommandType.Move, targetEntity: visible ? target : Entity.Null,
+                position: em.GetComponentData<LocalTransform>(target).Position);
         }
     }
     public static Entity FindBuildingPrefab(EntityManager em, FixedString64Bytes id)

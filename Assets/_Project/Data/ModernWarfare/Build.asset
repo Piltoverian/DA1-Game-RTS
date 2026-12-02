@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 050dc4a4758b4e4b92c458b5d80b1e9a, type: 3}
+  m_Name: Build
+  m_EditorClassIdentifier: Assembly-CSharp::BuildAbilityDefinition
+  Id: mw.build
+  Range: 2
+  Buildings:
+  - {fileID: 11400000, guid: f737a001ddb816b4d9ef30d1a17b1ea7, type: 2}
+  - {fileID: 11400000, guid: 136719a61c6556a439db317d85a66d84, type: 2}
+  - {fileID: 11400000, guid: 24db236fec99a5148b25c5e7e2d59b8b, type: 2}
+  - {fileID: 11400000, guid: 13b3eeb3bac01f04d9c3a8bb4628f0c7, type: 2}
+  - {fileID: 11400000, guid: a7f3fec4c726f94438f008c2152a643d, type: 2}
+  - {fileID: 11400000, guid: 15a333adcde94c34f89eb44fbf583508, type: 2}
+  - {fileID: 11400000, guid: c5da458ba698dad4098ade4510aa4dd6, type: 2}
+  - {fileID: 11400000, guid: 158caef3b682e654b96ddb18c7824dd9, type: 2}

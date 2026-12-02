@@ -96,6 +96,9 @@ partial struct BulletMoverSystem : ISystem
 
             if (reachedTarget)
             {
+                if (SystemAPI.HasComponent<ModernWarfare.Person>(targetEntity)
+                    && SystemAPI.GetComponent<ModernWarfare.Person>(targetEntity).Assignment == ModernWarfare.Assignment.InsideVehicle)
+                { ecb.DestroyEntity(entity); continue; }
                 // Ownership, teams and health may have changed while the bullet was in flight.
                 if (!healthLookup.HasComponent(targetEntity) || healthLookup[targetEntity].CurrentHP <= 0f ||
                     (unitLookup.HasComponent(targetEntity) && PlayerContextHelper.AreAllies(
@@ -106,6 +109,8 @@ partial struct BulletMoverSystem : ISystem
                 }
                 if (healthLookup.HasComponent(targetEntity))
                 {
+                    if (SystemAPI.HasComponent<ModernWarfare.RecentDamage>(targetEntity))
+                        SystemAPI.SetComponent(targetEntity, new ModernWarfare.RecentDamage { LastHit = SystemAPI.Time.ElapsedTime });
                     var health = healthLookup.GetRefRW(targetEntity);
                     health.ValueRW.CurrentHP -= bullet.ValueRO.damage;
                 }

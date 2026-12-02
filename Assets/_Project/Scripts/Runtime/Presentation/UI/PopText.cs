@@ -41,7 +41,7 @@ public class PopText : UIComponent
 
     public void OnPopChange(PopulationUpdatedEvent populationUpdatedEvent)
     {
-        if (playerId < 0 || populationUpdatedEvent.PlayerId != playerId)
+        if (!TryGetPlayer(out _) || populationUpdatedEvent.PlayerId != playerId)
         {
             return;
         }

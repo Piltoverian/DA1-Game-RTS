@@ -1,0 +1,1 @@
+Applied current rules to bootstrap, gather, recruit and eight construction definitions. Starting crystal 1800; gather 6s; recruit 6s; career 4/6/2s; research 30/60s; vehicles 14/30s. Costs, population, movement, HP and weapon damage unchanged by the demo preset.

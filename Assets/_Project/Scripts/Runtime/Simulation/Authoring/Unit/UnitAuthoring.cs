@@ -30,7 +30,7 @@ public class UnitAuthoring : MonoBehaviour
             AddComponent(entity, new UnitComponent
             {
                 DefinitionID = new FixedString64Bytes(authoring.unitDef.basedSO.ID),
-                PopulationCost = authoring.unitDef.PopulationCost
+                PopulationCost = authoring.unitDef.IsEquipment ? 0 : authoring.unitDef.PopulationCost
             });
             var costs = AddBuffer<EntityResourceCost>(entity);
             foreach (var cost in authoring.unitDef.ResourceCosts)

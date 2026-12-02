@@ -20,6 +20,7 @@ public static class ProductionJobs
         if (em.HasComponent<BuildingConstruction>(producer) && em.GetComponentData<BuildingConstruction>(producer).Phase != ConstructionPhase.Completed) return;
         bool isTrain = progression.CatalogKey == RegistryTypeKey.For<TrainBlob>();
         if (!isTrain && progression.CatalogKey != RegistryTypeKey.For<ResearchBlob>()) return;
+        if (isTrain && !ModernWarfare.ModernRules.CanRecruit(em, producer, playerId)) return;
         var offers = em.GetBuffer<ProductionElement>(producer);
         ProductionElement offer = default;
         bool offered = false;

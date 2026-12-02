@@ -7,34 +7,62 @@ public class CameraScript : MonoBehaviour
     [SerializeField] InputAction move;
     [SerializeField, Min(1)] private float panSpeed = 65f;
     [SerializeField, Min(1)] private float fastPanMultiplier = 1.8f;
+    [SerializeField, Min(0)] private float boundaryMarginCells = 2;
     private World cameraWorld;
     private EntityQuery grids;
-    private void OnEnable() => move?.Enable();
+    private bool dragging;
+    private Vector2 previousPointer;
+    public bool IsDragging => dragging;
+    private void OnEnable() { move?.Enable(); dragging = false; }
     private void OnDisable()
     {
-        move?.Disable();
+        move?.Disable(); dragging = false;
         if (cameraWorld != null && cameraWorld.IsCreated) grids.Dispose();
         cameraWorld = null;
     }
-
-    // Update is called once per frame
     void Update()
     {
-        if (!Application.isFocused || HudSystemMenu.IsOpen || PlayableSessionController.BlocksInput || GameplayInputGate.IsEditingText) return;
-        var selection = GameManager.Instance.GetModule<SelectManager>();
-        if (selection != null && selection.GetCurrentSelectionRect().isNotNull)
-        {
-            return;
-        }
-        if (move == null) return;
-        var input=Vector2.ClampMagnitude(move.ReadValue<Vector2>(),1);var camera=Camera.main;
-        Vector3 right=camera?Vector3.ProjectOnPlane(camera.transform.right,Vector3.up).normalized:Vector3.right;
-        Vector3 up=camera?Vector3.ProjectOnPlane(camera.transform.up,Vector3.up).normalized:Vector3.forward;
-        bool fast = Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
-        transform.position += (right*input.x+up*input.y)*Time.unscaledDeltaTime*panSpeed*(fast?fastPanMultiplier:1f);
-        ClampToBattlefield(camera);
+        if (!Application.isFocused || ModernHud.BlocksInput || HudSystemMenu.IsOpen || PlayableSessionController.BlocksInput || GameplayInputGate.IsEditingText)
+        { dragging = false; return; }
+        var view = Camera.main; if (!view) return;
+        var keyboard = Keyboard.current;
+        var input = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
+        if (keyboard != null)
+            input += new Vector2((keyboard.rightArrowKey.isPressed ? 1 : 0) - (keyboard.leftArrowKey.isPressed ? 1 : 0),
+                (keyboard.upArrowKey.isPressed ? 1 : 0) - (keyboard.downArrowKey.isPressed ? 1 : 0));
+        input = Vector2.ClampMagnitude(input, 1);
+        bool fast = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+        var mouse = Mouse.current;
+        Navigate(view, input, fast, mouse != null && mouse.middleButton.wasPressedThisFrame,
+            mouse != null && mouse.middleButton.isPressed, mouse != null ? mouse.position.ReadValue() : Vector2.zero, Time.unscaledDeltaTime);
     }
-
+    internal void Navigate(Camera view, Vector2 input, bool fast, bool middlePressed, bool middleHeld, Vector2 pointer, float deltaTime)
+    {
+        input = Vector2.ClampMagnitude(input, 1);
+        Vector3 right = Vector3.ProjectOnPlane(view.transform.right, Vector3.up).normalized;
+        Vector3 up = Vector3.ProjectOnPlane(view.transform.up, Vector3.up).normalized;
+        float zoomScale = view.orthographic ? Mathf.Clamp(view.orthographicSize / 23f, .4f, 2.5f) : 1;
+        transform.position += (right * input.x + up * input.y) * deltaTime * panSpeed * zoomScale * (fast ? fastPanMultiplier : 1);
+        // Middle-button capture survives crossing the HUD, independent of selection.
+        if (middlePressed) { dragging = true; previousPointer = pointer; }
+        if (!middleHeld) dragging = false;
+        if (dragging)
+        {
+            var plane = new Plane(Vector3.up, Vector3.zero);
+            var from = view.ScreenPointToRay(previousPointer); var to = view.ScreenPointToRay(pointer);
+            if (plane.Raycast(from, out float a) && plane.Raycast(to, out float b)) transform.position += from.GetPoint(a) - to.GetPoint(b);
+            previousPointer = pointer;
+        }
+        ClampToBattlefield(view);
+    }
+    // Constrain the focus instead of shrinking the navigable area by viewport size.
+    public static Vector3 ConstrainFocus(Vector3 focus, GridComponent grid, float marginCells)
+    {
+        float margin = Mathf.Max(0, marginCells) * grid.cellsize;
+        focus.x = Mathf.Clamp(focus.x, grid.origin.x - margin, grid.origin.x + grid.width * grid.cellsize + margin);
+        focus.z = Mathf.Clamp(focus.z, grid.origin.z - margin, grid.origin.z + grid.height * grid.cellsize + margin);
+        return focus;
+    }
     private void ClampToBattlefield(Camera view)
     {
         var current = World.DefaultGameObjectInjectionWorld;
@@ -44,29 +72,11 @@ public class CameraScript : MonoBehaviour
             cameraWorld = current;
             if (cameraWorld != null && cameraWorld.IsCreated) grids = cameraWorld.EntityManager.CreateEntityQuery(typeof(GridComponent));
         }
-        if (view == null || cameraWorld == null || !cameraWorld.IsCreated || grids.CalculateEntityCount() != 1) return;
-        var grid = grids.GetSingleton<GridComponent>(); if (!grid.initialized) return;
-        var ray = view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+        if (cameraWorld == null || !cameraWorld.IsCreated || grids.CalculateEntityCount() != 1) return;
+        var grid = grids.GetSingleton<GridComponent>(); if (!grid.initialized || grid.cellsize <= 0 || grid.width <= 0 || grid.height <= 0) return;
+        var ray = view.ViewportPointToRay(new Vector3(.5f, .5f, 0));
         if (!new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance)) return;
         var focus = ray.GetPoint(distance);
-        float halfWidth = view.orthographicSize * view.aspect;
-        float halfDepth = view.orthographicSize / Mathf.Max(.1f, Mathf.Abs(view.transform.forward.y));
-        var right = view.transform.right; var forward = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
-        float padX = Mathf.Min(grid.width * grid.cellsize * .49f, Mathf.Abs(right.x) * halfWidth + Mathf.Abs(forward.x) * halfDepth);
-        float padZ = Mathf.Min(grid.height * grid.cellsize * .49f, Mathf.Abs(right.z) * halfWidth + Mathf.Abs(forward.z) * halfDepth);
-        float x = Mathf.Clamp(focus.x, grid.origin.x + padX, grid.origin.x + grid.width * grid.cellsize - padX);
-        float z = Mathf.Clamp(focus.z, grid.origin.z + padZ, grid.origin.z + grid.height * grid.cellsize - padZ);
-        transform.position += new Vector3(x-focus.x,0,z-focus.z);
-    }
-
-    Vector3 ConvertCamToWorld(Vector2 vector)
-    {
-        Ray ray= Camera.main.ScreenPointToRay(vector);
-        if(TerrainVisualSurface.Active!=null && TerrainVisualSurface.Active.Raycast(ray,out var logical,out _)) return logical;
-        if (Physics.Raycast(ray, out RaycastHit hitInfo,Mathf.Infinity, LayerMask.GetMask("Ground")))
-        {
-            return hitInfo.point;
-        }
-        return Vector3.zero;    
+        transform.position += ConstrainFocus(focus, grid, boundaryMarginCells) - focus;
     }
 }

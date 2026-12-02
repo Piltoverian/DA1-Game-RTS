@@ -11,17 +11,24 @@ public static class EntityPresentation
     public static Sprite GetIcon(FixedString64Bytes id, GameDataRegistry preferred = null)
     {
         var registry = ResolveRegistry(preferred);
+        if (id.ToString().StartsWith("mw.", System.StringComparison.Ordinal) && ModernUIIcons.CatalogRegistry) registry = ModernUIIcons.CatalogRegistry;
         return registry != null ? registry.GetIcon(id) : null;
     }
 
     public static string GetName(FixedString64Bytes id, GameDataRegistry preferred = null)
     {
         var registry = ResolveRegistry(preferred);
+        if (id.ToString().StartsWith("mw.", System.StringComparison.Ordinal) && ModernUIIcons.CatalogRegistry) registry = ModernUIIcons.CatalogRegistry;
         return registry != null ? registry.GetName(id) : id.ToString();
     }
 
     public static Sprite Icon(EntityManager em, Entity entity, GameDataRegistry preferred = null)
     {
+        if (em.HasComponent<ModernWarfare.Person>(entity))
+        {
+            var portrait = ModernUIIcons.Get(ModernUIIcons.Role(em.GetComponentData<ModernWarfare.Person>(entity)));
+            if (portrait) return portrait;
+        }
         if (em.HasComponent<UnitComponent>(entity))
         {
             return GetIcon(em.GetComponentData<UnitComponent>(entity).DefinitionID, preferred);
@@ -36,6 +43,7 @@ public static class EntityPresentation
     private static Job FindJob(FixedString64Bytes id, GameDataRegistry preferred)
     {
         var registry = ResolveRegistry(preferred);
+        if (id.ToString().StartsWith("mw.", System.StringComparison.Ordinal) && ModernUIIcons.CatalogRegistry) registry = ModernUIIcons.CatalogRegistry;
         if (registry != null && registry.Jobs != null)
             foreach (var job in registry.Jobs)
                 if (job != null && job.Id == id) return job;

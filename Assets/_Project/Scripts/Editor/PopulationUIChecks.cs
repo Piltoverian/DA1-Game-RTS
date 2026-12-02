@@ -45,13 +45,18 @@ public static class PopulationUIChecks
             typeof(InfoPanel).GetField("nameText", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(panel, resourceText);
             var resourceUI = go.AddComponent<ResourceGroup>();
             resourceUI.resourceInfoPrefab = resourceTemplate;
-            em.AddBuffer<ResourcePair>(context).Add(new ResourcePair(default, 150));
+            em.AddBuffer<ResourcePair>(context).Add(new ResourcePair(ResourceType.Gold, 150));
             go.SendMessage("LateUpdate", SendMessageOptions.RequireReceiver);
-            Check(go.GetComponentInChildren<InfoPanel>().GetComponent<TextMeshProUGUI>().text == "150",
+            Check(go.GetComponentInChildren<InfoPanel>().GetComponent<TextMeshProUGUI>().text == "Gold: 150",
                 "Resource UI must read the same client context even when the default world is the server.");
+            var changedResources = em.GetBuffer<ResourcePair>(context);
+            changedResources[0] = new ResourcePair(ResourceType.Gold, 175);
+            go.SendMessage("LateUpdate", SendMessageOptions.RequireReceiver);
+            Check(go.GetComponentInChildren<InfoPanel>().GetComponent<TextMeshProUGUI>().text == "Gold: 175",
+                "Resource UI must recover a missed resource event from the current snapshot.");
             Check(UIManager.TryGetPlayer(out var source, out int id) && source == em && id == 7,
                 "Both widgets must resolve the server-assigned identity in the client world.");
-            Debug.Log("Population/resource UI checks passed: 6 assertions.");
+            Debug.Log("Population/resource UI checks passed: 7 assertions.");
         }
         finally
         {

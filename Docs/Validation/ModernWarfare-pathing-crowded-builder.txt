@@ -1,0 +1,30 @@
+RUNNING
+Phase: 3
+PASS: paid career orders and laboratory construction issued; no resources or progress injected.
+PASS: laboratory completed, actual trained researcher assigned, basic mechanization paid.
+PASS: staffed research completed and unlocked paid workshop construction.
+Simulation 306.9s | Funds 325 | Research None 0.0s, staff 1, basic True
+Researcher: Working, arrived True, Dang lam viec
+Position float3(48.50504f, 1.020621f, -1.819075f), move False applied True goal float3(49.375f, 1.020621f, -1.875f), agent False/Paused, resolved float3(49.375f, 1.020621f, -1.875f)
+Lab float3(53.75f, 1.020621f, 1.25f), bounds float2(-3.75f, -3.75f) / float2(3.75f, 3.75f)
+Velocity float3(0f, 0f, 0f), preferred float3(0f, 0f, 0f), radius 0.46875, stop 0.1, neighbors 0, stuck 0.0
+Actor 249: DirectOrder, arrived False, position float3(50.74103f, 1.020621f, 6.841767f), Loi vao dang bi chan; dang cho
+Builder: GoingToSite, enabled True, target Entity(615:5), moving False/Paused
+Actor 267: Idle, arrived False, position float3(47.99837f, 1.020621f, 6.765772f), Huan luyen xong
+Actor 276: Idle, arrived False, position float3(49.22f, 1.020621f, 6.130888f), Huan luyen xong
+Grid origin float3(-80f, -1.110223E-16f, -80f), size 1.25, worker cell int2(102, 62), goal clear True, direct clear True
+Flow cost 11, direction float2(1f, 0f)
+####.##
+####.##
+####.##
+.....##
+.......
+.......
+.......
+Miner 303: Gathering, cargo 0, enabled True, 
+Miner 312: Gathering, cargo 0, enabled True, 
+Miner 321: Gathering, cargo 0, enabled True, 
+Miner 330: GoingToNode, cargo 0, enabled True, 
+Miner 230: Gathering, cargo 0, enabled True, 
+Miner 240: GoingToNode, cargo 0, enabled True, 
+ERRORS:

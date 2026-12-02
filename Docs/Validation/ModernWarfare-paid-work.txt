@@ -1,0 +1,36 @@
+PASS - paid work and vehicle loop completed
+Phase: 9
+PASS: paid career orders and laboratory construction issued; no resources or progress injected.
+PASS: laboratory completed, actual trained researcher assigned, basic mechanization paid.
+PASS: staffed research completed and unlocked paid workshop construction.
+PASS: workshop completed, maker assigned and light vehicle paid.
+PASS: staffed manufacture produced an empty vehicle; separate crew reservation issued.
+PASS: driver physically arrived and boarded; maker stayed at workshop and population remained 12; safe exit began.
+PASS: same original driver exited safely and reserved a seat again.
+PASS: same driver completed a second physical boarding; attack-move order issued for crewed vehicle.
+PASS: crewed vehicle moved at least 3 metres; population stayed 12 through manufacture/boarding/exit/reboarding.
+Simulation 266.4s | Funds 135 | Research None 0.0s, staff 1, basic True
+Researcher: Working, arrived True, Dang lam viec
+Position float3(48.50502f, 1.020621f, -1.819094f), move False applied True goal float3(49.375f, 1.020621f, -1.875f), agent False/Paused, resolved float3(49.375f, 1.020621f, -1.875f)
+Lab float3(53.75f, 1.020621f, 1.25f), bounds float2(-3.75f, -3.75f) / float2(3.75f, 3.75f)
+Velocity float3(0f, 0f, 0f), preferred float3(0f, 0f, 0f), radius 0.46875, stop 0.1, neighbors 0, stuck 0.0
+Actor 249: DirectOrder, arrived False, position float3(57.34654f, 1.020621f, 7.029999f), Dang cho dong doi nhuong loi
+Builder: Idle, enabled False, target Entity.Null, moving False/Paused
+Actor 267: Working, arrived False, position float3(59.33366f, 1.020621f, 6.508089f), Dang lam viec
+Actor 276: Boarding, arrived False, position float3(56.41505f, 1.020621f, 5.469996f), Dang den xe / Ghe da giu
+Grid origin float3(-80f, -1.110223E-16f, -80f), size 1.25, worker cell int2(102, 62), goal clear True, direct clear True
+Flow cost 11, direction float2(1f, 0f)
+####.##
+####.##
+####.##
+.....##
+.......
+.......
+.......
+Miner 303: Gathering, cargo 0, enabled True, 
+Miner 312: Gathering, cargo 0, enabled True, 
+Miner 321: Gathering, cargo 0, enabled True, 
+Miner 330: Gathering, cargo 0, enabled True, 
+Miner 230: Gathering, cargo 0, enabled True, 
+Miner 240: Gathering, cargo 0, enabled True, 
+ERRORS:
