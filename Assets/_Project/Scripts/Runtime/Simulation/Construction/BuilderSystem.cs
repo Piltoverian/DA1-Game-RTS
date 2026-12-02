@@ -76,7 +76,16 @@ public partial struct BuilderSystem : ISystem
                         }
                         else
                         {
-                            if (state.EntityManager.HasComponent<MoveOverride>(entity) && !state.EntityManager.IsComponentEnabled<MoveOverride>(entity))
+                            if (state.EntityManager.HasComponent<ModernWarfare.Person>(entity))
+                            {
+                                var person = state.EntityManager.GetComponentData<ModernWarfare.Person>(entity);
+                                var rect = state.EntityManager.GetComponentData<BlockageData>(constructionSite).LocalRect;
+                                ModernWarfare.ModernApproach.Facility(state.EntityManager, entity, localTransform.ValueRO.Position,
+                                    buildingTransform.Position.xz + rect.MinPoint, buildingTransform.Position.xz + rect.MaxPoint,
+                                    builderData.ValueRO.BuildRange, ref person);
+                                state.EntityManager.SetComponentData(entity, person);
+                            }
+                            else if (state.EntityManager.HasComponent<MoveOverride>(entity) && !state.EntityManager.IsComponentEnabled<MoveOverride>(entity))
                             {
                                 var moveOverride = state.EntityManager.GetComponentData<MoveOverride>(entity);
                                 if (TryApproach(state.EntityManager, entity, constructionSite, localTransform.ValueRO.Position,
@@ -104,6 +113,8 @@ public partial struct BuilderSystem : ISystem
                     break;
 
                 case BuilderState.Building:
+                    if (!ModernWarfare.ModernRules.IsRecruit(state.EntityManager, entity)
+                        || !ModernWarfare.ModernRules.PrimaryBuilder(state.EntityManager, entity, builderData.ValueRO.TargetConstructionSite)) break;
                     if (CheckConstructionSiteAndReturnToIdle(ref state, builderData, entity))
                     {
                         break;
@@ -136,6 +147,12 @@ public partial struct BuilderSystem : ISystem
 
                     if (em.GetComponentData<BuildingConstruction>(constructionSite).Phase == ConstructionPhase.Completed)
                     {
+                        if (em.HasComponent<ModernWarfare.Person>(entity) && em.HasComponent<ModernWarfare.ModernStructure>(constructionSite))
+                        {
+                            ModernWarfare.Maintenance.Repair(em, em.GetComponentData<EntityOwner>(entity).PlayerID, constructionSite, SystemAPI.Time.DeltaTime);
+                            if (em.GetComponentData<EntityHealth>(constructionSite).CurrentHP >= health.MaxHP) StopBuilder(em, builderData, entity);
+                            break;
+                        }
                         float restoredHp = math.min(work * hpPerWork, health.MaxHP - health.CurrentHP);
                         if (restoredHp <= 0f)
                         {
@@ -378,6 +395,12 @@ public partial struct BuilderSystem : ISystem
 
     public static void RestoreStoppingDistance(EntityManager em, Entity entity)
     {
+        if (em.HasComponent<ModernWarfare.Person>(entity))
+        {
+            var person = em.GetComponentData<ModernWarfare.Person>(entity);
+            ModernWarfare.ModernApproach.RestoreStoppingDistance(em, entity, ref person);
+            em.SetComponentData(entity, person);
+        }
         var builder = em.GetComponentData<BuilderComponent>(entity);
         if (!builder.HasApproachStoppingDistance) return;
         if (em.HasComponent<MovementSteeringComponent>(entity))

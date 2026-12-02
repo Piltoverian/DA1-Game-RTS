@@ -1,0 +1,25 @@
+RUNNING
+Phase: 2
+PASS: paid career orders and laboratory construction issued; no resources or progress injected.
+PASS: laboratory completed, actual trained researcher assigned, basic mechanization paid.
+Simulation 144.9s | Funds 345 | Research BasicMechanization 90.0s, staff 0, basic False
+Researcher: Working, arrived False, Dang den vi tri lam viec
+Position float3(41.26568f, 1.020621f, 7.162242f), move False applied False goal float3(40.625f, 1.020621f, 6.875f), agent False/Paused, resolved float3(40.625f, 1.020621f, 6.875f)
+Lab float3(53.75f, 1.020621f, 1.25f), bounds float2(-3.75f, -3.75f) / float2(3.75f, 3.75f)
+Velocity float3(0f, 0f, 0f), preferred float3(0f, 0f, 0f), radius 0.46875, neighbors 0, stuck 0.0
+Grid origin float3(-80f, -1.110223E-16f, -80f), size 1.25, worker cell int2(97, 69), goal clear True, direct clear True
+Flow cost 11, direction float2(-1f, 0f)
+.......
+.......
+.......
+.......
+...####
+...####
+...####
+Miner 303: GoingToNode, cargo 0, enabled True, 
+Miner 312: GoingToNode, cargo 0, enabled True, 
+Miner 321: Gathering, cargo 0, enabled True, 
+Miner 330: GoingToNode, cargo 0, enabled True, 
+Miner 230: Gathering, cargo 0, enabled True, 
+Miner 240: GoingToNode, cargo 0, enabled True, 
+ERRORS:

@@ -45,12 +45,13 @@ public static class GameplayInputGate
         }
     }
 
-    public static bool BlocksWorldInput => !Application.isFocused || HudSystemMenu.IsOpen || PlayableSessionController.BlocksInput || IsEditingText || PlacementOwnsPointer;
+    public static bool BlocksWorldInput => !Application.isFocused || ModernHud.BlocksInput || HudSystemMenu.IsOpen || PlayableSessionController.BlocksInput || IsEditingText || PlacementOwnsPointer;
 
     public static void SuppressWorldInputUntilRelease() => suppression.Block(Time.frameCount);
 
     public static bool IsPointerOverUI()
     {
+        if (ModernHud.BlocksPointer) return true;
         var current = EventSystem.current;
         var mouse = Mouse.current;
         if (current == null || mouse == null) return false;

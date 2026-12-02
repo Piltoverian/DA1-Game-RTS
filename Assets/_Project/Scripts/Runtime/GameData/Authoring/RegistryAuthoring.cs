@@ -148,7 +148,7 @@ public class RegistryAuthoring : MonoBehaviour
             {
                 ref var blob = ref builder.ConstructRoot<UnitBlob>();
                 BakeBase(authoring.basedSO, et, ref builder, ref blob.Base);
-                blob.PopulationCost = authoring.PopulationCost;
+                blob.PopulationCost = authoring.IsEquipment ? 0 : authoring.PopulationCost;
                 Copy(ref builder, ref blob.ResourceCosts, authoring.ResourceCosts);
                 Copy(ref builder, ref blob.UnitTypes, authoring.UnitTypes);
                 AddBlobToReg<UnitBlob>(et, ref builder);

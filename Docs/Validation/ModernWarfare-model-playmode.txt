@@ -1,0 +1,2 @@
+PASS: 19 camera navigation assertions in the real local scene: all four corners at zoom8/23/60; keyboard/Shift; middle-button press, drag, HUD crossing and release; outer focus limit. Explicit input samples exercise the runtime Navigate path; physical OS input/focus is not simulated.
+Runtime errors: 0

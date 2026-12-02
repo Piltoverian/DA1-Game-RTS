@@ -112,6 +112,8 @@ partial struct ArtilleryBulletSystem : ISystem
                                             if (hp.ValueRO.CurrentHP > 0f)
                                             {
                                                 hp.ValueRW.CurrentHP -= aoeDamage;
+                                                if (SystemAPI.HasComponent<ModernWarfare.RecentDamage>(victim))
+                                                    SystemAPI.SetComponent(victim, new ModernWarfare.RecentDamage { LastHit = SystemAPI.Time.ElapsedTime });
                                             }
                                         }
                                     }

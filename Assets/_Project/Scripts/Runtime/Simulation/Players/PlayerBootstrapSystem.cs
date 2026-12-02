@@ -28,6 +28,8 @@ public partial class PlayerBootstrapSystem : SystemBase
         var root = SystemAPI.GetSingletonEntity<PlayerBootstrapState>();
         var status = em.GetComponentData<PlayerBootstrapState>(root);
         if (status.Phase != PlayerBootstrapPhase.Waiting) return;
+        if (ModernWarfare.ModernRules.TryRules(em, out var selectionRules) && selectionRules.WaitingForSelection
+            && (World.Flags & WorldFlags.GameServer) != WorldFlags.GameServer) return;
         using var startupProbe=RuntimePerformanceProbe.Measure("bootstrapWaitingUpdates");
         var ge = SystemAPI.GetSingletonEntity<GridComponent>();
         if(em.HasComponent<MapBuildState>(ge)){
@@ -93,6 +95,23 @@ public partial class PlayerBootstrapSystem : SystemBase
                 { Fail(root, status, "Starting building overlaps an existing unit."); return; }
             PlayerSpawnPlacement.Reserve(grid, costs, min, max, 255);
             plan.Add(new Placement { Prefab = hall, Owner = slot.PlayerId, Position = position, Building = true });
+        }
+        // Optional Modern Warfare loadout: reserve the barracks before resources/workers.
+        // The initial hall records remain first in plan (one per roster slot).
+        if (ModernWarfare.ModernRules.TryRules(em, out var modernRules) && em.Exists(modernRules.StartingBarracks))
+        {
+            foreach (var slot in slots)
+            {
+                int2 anchor = default;
+                foreach (var spawn in spawns) if (spawn.playerId == slot.SpawnSlot) anchor = spawn.cell;
+                var prefab = modernRules.StartingBarracks;
+                if (!PlayerSpawnPlacement.TryBuilding(grid, terrain, costs, occupied, anchor, status.PlacementRadiusCells,
+                    em.GetComponentData<BlockageData>(prefab).LocalRect, out var position, out var min, out var max,
+                    em.HasComponent<GridFootprint>(prefab) ? em.GetComponentData<GridFootprint>(prefab).Cells : 0))
+                { Fail(root, status, "No free space for the starting barracks."); return; }
+                PlayerSpawnPlacement.Reserve(grid, costs, min, max, 255);
+                plan.Add(new Placement { Prefab = prefab, Owner = slot.PlayerId, Position = position, Building = true });
+            }
         }
         // The same resource package is planned for every slot, before workers and before any entity exists.
         if (em.HasComponent<MapResourceSettings>(root))

@@ -142,6 +142,9 @@ public class UnitInfoPanel : MonoBehaviour
 
         SetVisible(true);
         var registry = EntityPresentation.ResolveRegistry(presentationRegistry);
+        // Career changes can keep the same entity/definition while changing its portrait.
+        if (manager.HasComponent<ModernWarfare.Person>(representative) && portrait != null)
+            portrait.SetPortrait(EntityPresentation.Icon(manager, representative, registry), true);
         if (representative != displayedEntity || !definition.Equals(displayedDefinition) || registry != displayedRegistry)
         {
             nextContextRefresh = 0f;
@@ -247,7 +250,7 @@ public class UnitInfoPanel : MonoBehaviour
             (healthText != null ? healthText.text : string.Empty) + "\n" + tier +
             (initialStock > 0 ? "\nStock bar: remaining resource, not HP." : "\nInitial stock unavailable; no percentage shown.") +
             "\nSelect workers, then right-click a deposit to gather.\nYour previous unit selection is retained.");
-        if (portrait != null) portrait.SetPortrait(node.Type switch
+        if (portrait != null) portrait.SetPortrait(node.Type == ResourceType.Gold && ModernWarfare.ModernRules.TryRules(manager, out _) ? ModernUIIcons.Get("CrystalMine") : node.Type switch
         {
             ResourceType.Gold => goldResourceIcon,
             ResourceType.Wood => woodResourceIcon,

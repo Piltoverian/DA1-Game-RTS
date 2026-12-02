@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.NetCode;
+using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
-/// <summary>North-up tactical overview from the live ECS grid. No extra camera/render pass.</summary>
+/// <summary>North-up overview of the same authorized terrain view used by the world renderer.</summary>
 [AddComponentMenu("UI/Tactical Minimap")]
 public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandler
 {
@@ -33,10 +35,9 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
     private bool hasCamera;
     private Color[] terrain;
     private World world;
-    private EntityQuery gridQuery, objectsQuery, nodesQuery, playersQuery;
+    private EntityQuery objectsQuery, nodesQuery, playersQuery;
+    private readonly LocalTerrainView localTerrain = new();
     private GridComponent grid;
-    private Entity gridEntity;
-    private uint terrainGeneration;
     private int sampledResolution;
     private float nextRefresh;
 
@@ -49,7 +50,7 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
 
     private void Update()
     {
-        var current = World.DefaultGameObjectInjectionWorld;
+        var current = ClientPresentationCatalog.TryGetCurrent(out var active, out _) ? active : null;
         if (current != world)
         {
             ReleaseWorld();
@@ -57,48 +58,57 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
             {
                 world = current;
                 var em = world.EntityManager;
-                gridQuery = em.CreateEntityQuery(typeof(GridComponent), typeof(GridTerrain));
                 objectsQuery = em.CreateEntityQuery(typeof(LocalTransform), typeof(EntityOwner));
-                nodesQuery = em.CreateEntityQuery(typeof(LocalTransform), typeof(ResourceNodeData), typeof(ResourceNodeTag));
+                nodesQuery = em.CreateEntityQuery(typeof(LocalTransform), typeof(ResourceNodeData));
                 playersQuery = em.CreateEntityQuery(typeof(PlayerContext));
             }
         }
         if (world == null || !world.IsCreated) { ClearMap(); return; }
         if (Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + Mathf.Max(0.05f, refreshInterval);
-        if (gridQuery.CalculateEntityCount() != 1) { ClearMap(); return; }
         var manager = world.EntityManager;
-        var entity = gridQuery.GetSingletonEntity();
-        var currentGrid = manager.GetComponentData<GridComponent>(entity);
-        if (!currentGrid.initialized || currentGrid.width <= 0 || currentGrid.height <= 0 ||
+        var fog = world.GetExistingSystemManaged<LocalFogPresentationSystem>();
+        TerrainView view;
+        if (world.IsClient())
+        {
+            var receiver = world.GetExistingSystemManaged<TerrainNetworkReceiveSystem>();
+            if (receiver == null || !PlayerNetwork.TryLocal(world, out _, out var identity) ||
+                !PlayerNetwork.Matches(identity, receiver.Header.Session, receiver.Header.JoinGeneration, receiver.Header.Epoch))
+            { ClearMap(); return; }
+            view = receiver.View;
+        }
+        else view = localTerrain.Update(manager, fog) ? localTerrain.View : null;
+        if (view == null || !view.Ready) { ClearMap(); return; }
+        var currentGrid = view.Grid;
+        if (currentGrid.width <= 0 || currentGrid.height <= 0 ||
             !IsFinite(currentGrid.cellsize) || currentGrid.cellsize <= 0f ||
             !IsFinite(currentGrid.origin.x) || !IsFinite(currentGrid.origin.z)) { ClearMap(); return; }
-        bool rebuildTerrain = terrain == null || entity != gridEntity || currentGrid.generation != terrainGeneration ||
-            grid.width != currentGrid.width || grid.height != currentGrid.height || sampledResolution != terrainSamples;
         grid = currentGrid;
-        if (rebuildTerrain)
-        {
-            var cells = manager.GetBuffer<GridTerrain>(entity, true);
-            if ((long)grid.width * grid.height > cells.Length) { ClearMap(); return; }
-            sampledResolution = Mathf.Clamp(terrainSamples, 16, 64);
+        bool hasPlayer = UIManager.TryGetPlayer(out var playerManager, out int player) && playerManager == manager;
+        bool authorized = hasPlayer && (world.IsClient() || fog == null || (fog.Frame.IsValid && fog.Frame.PlayerId == player));
+        sampledResolution = Mathf.Clamp(terrainSamples, 16, 64);
+        if (terrain == null || terrain.Length != sampledResolution * sampledResolution)
             terrain = new Color[sampledResolution * sampledResolution];
-            for (int y = 0; y < sampledResolution; y++)
-            for (int x = 0; x < sampledResolution; x++)
+        bool masked = view.Mask != null || world.IsClient();
+        // Refresh visibility even when geometry has not changed: leaving sight must dim immediately.
+        for (int y = 0; y < sampledResolution; y++)
+        for (int x = 0; x < sampledResolution; x++)
+        {
+            int gx = Mathf.Min(grid.width - 1, x * grid.width / sampledResolution);
+            int gy = Mathf.Min(grid.height - 1, y * grid.height / sampledResolution);
+            int index = gy * grid.width + gx;
+            Color color = Color.black;
+            if (authorized && view.Cells.TryGetValue(index, out var cell) && cell != null)
             {
-                int gx = Mathf.Min(grid.width - 1, x * grid.width / sampledResolution);
-                int gy = Mathf.Min(grid.height - 1, y * grid.height / sampledResolution);
-                var cell = cells[gy * grid.width + gx];
-                terrain[y * sampledResolution + x] = cell.isMountain || cell.isCliff ? rockColor :
-                    Color.Lerp(groundColor, highGroundColor, Mathf.Clamp01(cell.heightLevel / 4f));
+                color = cell.IsMountain || (cell.Walls != null && cell.Walls.Length > 0) ? rockColor :
+                    Color.Lerp(groundColor, highGroundColor, Mathf.Clamp01(cell.TopHeight / 8f));
+                if (masked && !view.IsCellVisible(index)) color = new Color(color.r * .32f, color.g * .32f, color.b * .32f, 1f);
             }
-            gridEntity = entity;
-            terrainGeneration = grid.generation;
+            terrain[y * sampledResolution + x] = color;
         }
         markers.Clear();
-        bool hasPlayer = SelectHelper.TryGetLocalPlayerId(out int player);
-        canNavigate = hasPlayer;
-        // During bootstrap show terrain only, never mislabel every object as an enemy.
-        if (hasPlayer)
+        canNavigate = authorized;
+        if (authorized)
         {
             teams.Clear();
             using (var players = playersQuery.ToComponentDataArray<PlayerContext>(Allocator.Temp))
@@ -111,12 +121,11 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
                 bool building = manager.HasComponent<BuildingComponent>(obj);
                 if (!building && !manager.HasComponent<UnitComponent>(obj)) continue;
                 if (manager.HasComponent<EntityHealth>(obj) && manager.GetComponentData<EntityHealth>(obj).CurrentHP <= 0) continue;
-                if (!FogOrderRules.IsVisible(manager, player, obj)) continue;
+                Vector3 p = manager.GetComponentData<LocalTransform>(obj).Position;
+                if (masked && !IsEntityVisible(manager, obj, p, view)) continue;
                 int owner = manager.GetComponentData<EntityOwner>(obj).PlayerID;
                 bool selected = manager.HasComponent<Selected>(obj) && manager.IsComponentEnabled<Selected>(obj);
-                Vector3 p = manager.GetComponentData<LocalTransform>(obj).Position;
-                bool allied = owner == player || (localTeam >= 0 && teams.TryGetValue(owner, out int otherTeam) && localTeam == otherTeam);
-                AddMarker(p, allied ? allyColor : owner < 0 ? Color.gray : enemyColor, building ? 5f : 3f, selected);
+                AddMarker(p, OwnerColor(owner, player, localTeam), building ? 5f : 3f, selected);
             }
             using var nodes = nodesQuery.ToEntityArray(Allocator.Temp);
             bool inspecting = ResourceInspection.TryGet(out var inspected);
@@ -124,18 +133,61 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
             {
                 if (markers.Count >= MaximumMarkers) break;
                 if (manager.HasComponent<ResourceNodePendingConfig>(node) || manager.GetComponentData<ResourceNodeData>(node).Amount <= 0) continue;
-                if (!FogOrderRules.IsVisible(manager, player, node)) continue;
                 Vector3 p = manager.GetComponentData<LocalTransform>(node).Position;
+                if (masked && !IsEntityVisible(manager, node, p, view)) continue;
                 if (manager.HasComponent<BlockageData>(node)) p = manager.GetComponentData<BlockageData>(node).GetWorldCenter(p);
-                var kind = manager.GetComponentData<ResourceNodeData>(node).Type;
-                Color tint = kind == ResourceType.Wood ? new Color(.54f, .8f, .35f, 1f) :
-                    kind == ResourceType.Food ? new Color(1f, .63f, .32f, 1f) : resourceColor;
-                AddMarker(p, tint, 2.5f, inspecting && node == inspected);
+                AddMarker(p, ResourceColor(manager.GetComponentData<ResourceNodeData>(node).Type), 2.5f, inspecting && node == inspected);
             }
+            // Static last-seen markers use frozen observations, never hidden live component values.
+            if (world.IsClient())
+            {
+                if (PlayerNetwork.TryLocal(world, out _, out var identity) && NeutralMemoryClientSystem.IsReady(world, identity))
+                {
+                    var memory = world.GetExistingSystemManaged<NeutralMemoryClientSystem>().Memory;
+                    foreach (var record in memory.Records.Values)
+                        if (!record.Removed) AddMemory(record.Data, record.ResourceType, view, player, localTeam);
+                }
+            }
+            else if (fog != null)
+                foreach (var data in fog.View.Entities.Values)
+                    if (!data.IsVisible) AddMemory(data, fog.ResourceTypes.TryGetValue(data.Entity, out var type) ? type : default, view, player, localTeam);
         }
         RefreshCamera();
-        SetLegend(!hasPlayer ? waitingPlayerText : markers.Count >= MaximumMarkers ? limitedLegend : readyLegend);
+        SetLegend(!authorized ? waitingPlayerText : markers.Count >= MaximumMarkers ? limitedLegend : readyLegend);
         SetVerticesDirty();
+    }
+
+    private Color OwnerColor(int owner, int player, int localTeam) => owner == player ||
+        (localTeam >= 0 && teams.TryGetValue(owner, out int team) && localTeam == team) ? allyColor : owner < 0 ? Color.gray : enemyColor;
+
+    private Color ResourceColor(ResourceType kind) => kind == ResourceType.Wood ? new Color(.54f, .8f, .35f, 1f) :
+        kind == ResourceType.Food ? new Color(1f, .63f, .32f, 1f) : resourceColor;
+
+    private bool IsEntityVisible(EntityManager manager, Entity entity, Vector3 position, TerrainView view)
+    {
+        int2 min = GridHelper.WorldToGrid(position, grid), max = min;
+        if (manager.HasComponent<BlockageData>(entity) && !PlayerSpawnPlacement.TryFootprint(grid, position,
+            manager.GetComponentData<BlockageData>(entity).LocalRect, out min, out max)) return false;
+        return AnyVisible(min, max, view);
+    }
+
+    private bool AnyVisible(int2 min, int2 max, TerrainView view)
+    {
+        for (int y = math.max(0, min.y); y <= math.min(grid.height - 1, max.y); y++)
+        for (int x = math.max(0, min.x); x <= math.min(grid.width - 1, max.x); x++)
+            if (view.IsCellVisible(y * grid.width + x)) return true;
+        return false;
+    }
+
+    private void AddMemory(FogEntityRenderData data, ResourceType type, TerrainView view, int player, int localTeam)
+    {
+        if (markers.Count >= MaximumMarkers || (data.Kind != FogRenderKind.Building && data.Kind != FogRenderKind.Resource)
+            || AnyVisible(data.FootprintMin, data.FootprintMax, view)) return;
+        int2 cell = GridHelper.WorldToGrid(data.Transform.Position, grid);
+        if (!PlayerSpawnPlacement.InBounds(cell, grid) || !view.Cells.ContainsKey(cell.y * grid.width + cell.x)) return;
+        Color tint = data.Kind == FogRenderKind.Resource ? ResourceColor(type) : OwnerColor(data.OwnerId, player, localTeam);
+        tint = new Color(tint.r * .45f, tint.g * .45f, tint.b * .45f, 1f);
+        AddMarker(data.Transform.Position, tint, data.Kind == FogRenderKind.Building ? 5f : 2.5f, false);
     }
 
     private void SetLegend(string text)
@@ -244,8 +296,9 @@ public class TacticalMinimap : MaskableGraphic, IPointerDownHandler, IDragHandle
     }
     private void ReleaseWorld()
     {
-        if (world != null && world.IsCreated) { gridQuery.Dispose(); objectsQuery.Dispose(); nodesQuery.Dispose(); playersQuery.Dispose(); }
-        world = null; gridEntity = Entity.Null; ClearMap(); nextRefresh = 0f;
+        if (world != null && world.IsCreated) { objectsQuery.Dispose(); nodesQuery.Dispose(); playersQuery.Dispose(); }
+        localTerrain.Dispose();
+        world = null; ClearMap(); nextRefresh = 0f;
     }
     protected override void OnDisable() { ReleaseWorld(); base.OnDisable(); }
 }

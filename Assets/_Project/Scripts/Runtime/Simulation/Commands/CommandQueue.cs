@@ -27,6 +27,7 @@ public struct CommandQueueElement : IBufferElementData
     public GridRect gridRect;
     public FogKnownTarget KnownTarget;
     public Entity BuildOrder;
+    public bool IsAllocation;
 }
 
 public struct CommandQueueComponent : IComponentData
@@ -153,6 +154,8 @@ partial struct CommandQueue : ISystem
             ? !TryResolveTargetAction(state.EntityManager, command, out targetAction)
             : !IsValidSourceEntity(state.EntityManager, command)) return;
 
+        if (!ModernWarfare.ModernRules.AllowCommand(state.EntityManager, command)) return;
+
         if (command.Type == CommandType.Build)
         {
             HandleBuild(ref state, command);
@@ -209,6 +212,7 @@ partial struct CommandQueue : ISystem
         foreach (var source in em.GetBuffer<PlaceBuildingWorkerElement>(payload))
         {
             var worker = source.WorkerEntity;
+            if (!ModernWarfare.ModernRules.IsRecruit(em, worker)) continue;
             if (!CommandAuthority.CanControl(em, command.PlayerId, worker)
                 || !em.HasComponent<BuilderComponent>(worker) || !em.HasComponent<MoveOverride>(worker)
                 || !em.HasBuffer<BuildOffer>(worker)
@@ -288,6 +292,10 @@ partial struct CommandQueue : ISystem
         {
             return false;
         }
+
+        // A raw entity reference is not a remembered observation. Reject stale or
+        // undiscovered targets before clearing the source's current abilities.
+        if (!FogOrderRules.IsVisible(entityManager, command.PlayerId, command.targetEntity)) return false;
 
         bool canGather =
             entityManager.HasComponent<WorkerGatherData>(command.sourceEntity) &&

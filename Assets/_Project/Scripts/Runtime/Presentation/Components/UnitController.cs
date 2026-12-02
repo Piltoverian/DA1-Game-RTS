@@ -38,6 +38,7 @@ public class UnitController : MonoBehaviour
         if (!Mouse.current.rightButton.wasPressedThisFrame)
             return;
         var entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+        if (TryCommandMedic(entityManager)) return;
         if (!entityManager.World.IsClient() && FogOrderRules.HasFog(entityManager)
             && FogCommandPicking.Local(World.DefaultGameObjectInjectionWorld, GetCurrentPlayerId()) == null)
         { CommandMove(entityManager); return; }
@@ -95,7 +96,8 @@ public class UnitController : MonoBehaviour
         var fog = FogCommandPicking.Local(entityManager.World, playerId);
         if (entityManager.World.IsClient())
         {
-            bool liveResource = TryPickNetworkEntity(entityManager, out var resource) && entityManager.HasComponent<ResourceNodeData>(resource);
+            bool liveResource = TryPickNetworkEntity(entityManager, camera, screenPosition, out var resource) &&
+                entityManager.HasComponent<ResourceNodeData>(resource) && FogOrderRules.IsVisible(entityManager, playerId, resource);
             ulong rememberedId = 0;
             if (!liveResource && !NeutralMemoryPresentationSystem.TryPick(entityManager.World,
                 camera.ScreenPointToRay(screenPosition), FogRenderKind.Resource, out rememberedId)) return false;
@@ -111,8 +113,19 @@ public class UnitController : MonoBehaviour
         }
         if (fog != null)
         {
-            if (!FogCommandPicking.TryPick(fog, camera.ScreenPointToRay(screenPosition),
-                FogRenderKind.Resource, out var snapshot, out var known)) return false;
+            FogEntityRenderData snapshot; FogKnownTarget known;
+            if (ResourceInspection.TryResolveNode(camera, screenPosition, entityManager, out var exact) &&
+                fog.View.Entities.TryGetValue(exact, out snapshot) && snapshot.IsVisible && snapshot.Kind == FogRenderKind.Resource)
+            {
+                var frame = fog.Frame;
+                known = new FogKnownTarget { HasValue = true, Kind = FogRenderKind.Resource,
+                    Position = snapshot.Transform.Position,
+                    Min = frame.Origin.xz + (float2)snapshot.FootprintMin * frame.CellSize,
+                    Max = frame.Origin.xz + ((float2)snapshot.FootprintMax + 1) * frame.CellSize,
+                    ResourceType = entityManager.GetComponentData<ResourceNodeData>(exact).Type };
+            }
+            else if (!FogCommandPicking.TryPick(fog, camera.ScreenPointToRay(screenPosition),
+                FogRenderKind.Resource, out snapshot, out known)) return false;
             int sent = 0;
             foreach (var worker in SelectHelper.GetAllSelectedEntitiesByplayerID(playerId))
             {
@@ -251,6 +264,27 @@ public class UnitController : MonoBehaviour
         }
         return attackCommandedCount > 0;
     }
+    private bool TryCommandMedic(EntityManager em)
+    {
+        if (em.World.IsClient() || Camera.main == null) return false;
+        using var q = em.CreateEntityQuery(typeof(PhysicsWorldSingleton));
+        if (q.CalculateEntityCount() != 1) return false;
+        var ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (!q.GetSingleton<PhysicsWorldSingleton>().CastRay(new RaycastInput { Start = ray.origin, End = ray.GetPoint(2000), Filter = NonGroundFilter }, out Unity.Physics.RaycastHit hit)) return false;
+        int owner = GetCurrentPlayerId(); var target = hit.Entity;
+        if (!em.HasComponent<ModernWarfare.Person>(target) || !CommandAuthority.CanControl(em, owner, target) || !ModernWarfare.ModernRules.Alive(em, target)) return false;
+        int sent = 0;
+        foreach (var person in SelectHelper.GetAllSelectedEntitiesByplayerID(owner))
+        {
+            if (person == target || !em.HasComponent<ModernWarfare.Person>(person)) continue;
+            var data = em.GetComponentData<ModernWarfare.Person>(person);
+            if (data.Profession != ModernWarfare.Profession.Medic || data.Assignment == ModernWarfare.Assignment.InsideVehicle) continue;
+            CommandQueue.DeactiveAllAbility(em, person); KnownTargetOrders.StopMove(em, person);
+            data.Assignment = ModernWarfare.Assignment.DirectOrder; data.DirectOrder = true; data.Facility = Entity.Null; data.PreferredPatient = target;
+            data.Status = "Uu tien cuu thuong muc tieu"; em.SetComponentData(person, data); sent++;
+        }
+        return sent > 0;
+    }
 
     private bool TryCommandBuild(EntityManager entityManager)
     {
@@ -325,13 +359,13 @@ public class UnitController : MonoBehaviour
         return queuedCount > 0;
     }
 
-    private static bool TryPickNetworkEntity(EntityManager em, out Entity entity)
+    private static bool TryPickNetworkEntity(EntityManager em, Camera camera, Vector2 screenPosition, out Entity entity)
     {
         entity = Entity.Null;
-        if (Camera.main == null) return false;
+        if (camera == null) return false;
         using var query = em.CreateEntityQuery(typeof(PhysicsWorldSingleton));
         if (!query.TryGetSingleton<PhysicsWorldSingleton>(out var physics)) return false;
-        var ray = Camera.main.ScreenPointToRay(UnityEngine.Input.mousePosition);
+        var ray = camera.ScreenPointToRay(screenPosition);
         var input = new RaycastInput { Start = ray.origin, End = ray.origin + ray.direction * 2000f, Filter = NonGroundFilter };
         if (!physics.CastRay(input, out Unity.Physics.RaycastHit hit)) return false;
         entity = hit.Entity;

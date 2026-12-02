@@ -10,6 +10,8 @@ public enum UnitType
 public class UnitSO : ScriptableObject
 {
     public BasedSO basedSO;
+    [Tooltip("Equipment bodies do not reserve a person; their crew members still do.")]
+    public bool IsEquipment;
     [Min(1)] public int PopulationCost = 1;
     public List<ResourcePair> ResourceCosts = new();
     public List<UnitType> UnitTypes = new();

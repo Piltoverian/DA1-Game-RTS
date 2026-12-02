@@ -1,0 +1,23 @@
+RUNNING
+Simulation seconds: 654.4
+Winner: -1
+Peak reserved people: 17
+Observed workshops: 2
+Observed vehicles: 2
+AI uses visible targets and normal paid orders.
+Player 1: 95 T, people 14
+Roles Recruit/Combat/Medic/Research 7/5/0/2, mining 4, training 0, working 3, targets 0, aboard 1
+Tech None 0.0s, staff 2, basic True, heavy False
+Barracks: complete True, HP 700
+Headquarters: complete True, HP 1000
+Laboratory: complete True, HP 690
+Workshop: complete True, HP 70
+Player 2: 25 T, people 17
+Roles Recruit/Combat/Medic/Research 7/8/0/2, mining 2, training 1, working 4, targets 5, aboard 1
+Tech None 0.0s, staff 2, basic True, heavy True
+Barracks: complete True, HP 700
+Headquarters: complete True, HP 1000
+Laboratory: complete True, HP 700
+Tent: complete True, HP 700
+Workshop: complete True, HP 700
+ERRORS:

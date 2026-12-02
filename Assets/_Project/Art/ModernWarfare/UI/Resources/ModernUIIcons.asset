@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f055cf65daf5224aadb6749614d6b15, type: 3}
+  m_Name: ModernUIIcons
+  m_EditorClassIdentifier: Assembly-CSharp::ModernUIIcons
+  Entries:
+  - Id: Recruit
+    Sprite: {fileID: 21300000, guid: 385bd04668104804d852ed35a9213f69, type: 3}
+  - Id: Combat
+    Sprite: {fileID: 21300000, guid: e9f1f2914c3574d4ca87c66a99d7792a, type: 3}
+  - Id: Medic
+    Sprite: {fileID: 21300000, guid: 6cf39fa4e46124e48bfad37f5ce9b503, type: 3}
+  - Id: Research
+    Sprite: {fileID: 21300000, guid: 5b4bf96f05a87fa499a72937de32563b, type: 3}
+  - Id: AntiTankPerson
+    Sprite: {fileID: 21300000, guid: 8206921a25760444fbf4a8a52367397b, type: 3}
+  - Id: Rifle
+    Sprite: {fileID: 21300000, guid: 08ad346db8532994e8dc3e00e4f4bc8e, type: 3}
+  - Id: AntiTank
+    Sprite: {fileID: 21300000, guid: f661d56c1a6eb1040923266cca6d4be3, type: 3}
+  - Id: MedicBackpack
+    Sprite: {fileID: 21300000, guid: 7b22b6323fd08dd4cb236a53be498159, type: 3}
+  - Id: ResearchBackpack
+    Sprite: {fileID: 21300000, guid: 254ca983b407a1747a5c1dcf626107c1, type: 3}
+  - Id: Shovel
+    Sprite: {fileID: 21300000, guid: 617eb1c67b1d6c54eae9fc3f8e10141f, type: 3}
+  - Id: LightVehicle
+    Sprite: {fileID: 21300000, guid: 18116dc96d2f27948a544fa5fdab0943, type: 3}
+  - Id: Tank
+    Sprite: {fileID: 21300000, guid: 4a7ac97d761592f439967ee8c08a5247, type: 3}
+  - Id: Headquarters
+    Sprite: {fileID: 21300000, guid: bfa94c0d2c366a7428bc79edd895731d, type: 3}
+  - Id: Depot
+    Sprite: {fileID: 21300000, guid: 41468fa5c6f0c4b498a5c84430a03a6f, type: 3}
+  - Id: Barracks
+    Sprite: {fileID: 21300000, guid: 6633cf57d660c024781e2a109f9822f5, type: 3}
+  - Id: Laboratory
+    Sprite: {fileID: 21300000, guid: 601cfa8dc53bd3447b4e5d89c61c2fdc, type: 3}
+  - Id: Workshop
+    Sprite: {fileID: 21300000, guid: f296a0bb9dcb7864bba13066fb481b18, type: 3}
+  - Id: Medical
+    Sprite: {fileID: 21300000, guid: 2a80e51cd591816429cbee1b55630ca0, type: 3}
+  - Id: Tent
+    Sprite: {fileID: 21300000, guid: 4b90a9300851bb84dbc02c483753e7d9, type: 3}
+  - Id: Turret
+    Sprite: {fileID: 21300000, guid: 204ae5e3f7df4ab49bd464477ff03641, type: 3}
+  - Id: CrystalMine
+    Sprite: {fileID: 21300000, guid: 22dafdf333904bc4298a6745ae074ac4, type: 3}
+  Registry: {fileID: 11400000, guid: de998a857ee35ca41a655b9156f26c09, type: 2}

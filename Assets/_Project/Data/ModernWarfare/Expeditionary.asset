@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7033e16499574ca4aa00ecd6a6f73c8e, type: 3}
+  m_Name: Expeditionary
+  m_EditorClassIdentifier: Assembly-CSharp::CivDef
+  Id: mw.expeditionary
+  Name: B - Doi Vien chinh Co dong
+  Icon: {fileID: 21300000, guid: 4b90a9300851bb84dbc02c483753e7d9, type: 3}
+  TechTree: {fileID: 11400000, guid: a489049f26de9714584dbf455520764a, type: 2}
+  UnitUnlocks:
+  - unitDefinition: {fileID: 11400000, guid: 1d356fe22a9f2da43b46031831e15692, type: 2}
+    Prerequisites: []
+  TownHallPrefab: {fileID: 7625297489629590005, guid: 467e0dd1543d68d4a8fefde252d7e61a, type: 3}
+  StartWorker: {fileID: 3382223461976398644, guid: b610eaef6686e9f4f98f1b7127009c7e, type: 3}

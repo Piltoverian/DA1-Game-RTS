@@ -25,6 +25,8 @@ public static class PlayableLoopSmoke
     private static readonly List<float> frames = new();
     private static readonly HashSet<Entity> shots = new();
     private static bool raidProbeSent;
+    private static readonly Dictionary<Entity, Entity> gatherTargets = new();
+    private static readonly HashSet<Entity> gatherIssued = new();
     private static int lastFrame = -1;
     static PlayableLoopSmoke()
     {
@@ -38,7 +40,7 @@ public static class PlayableLoopSmoke
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play first; smoke must start from a clean match.");
         SessionState.SetBool(Key, true); running = true; phase = 0;
-        checks.Clear(); errors.Clear(); frames.Clear(); shots.Clear(); raidProbeSent = false; initialWorld = null;
+        checks.Clear(); errors.Clear(); frames.Clear(); shots.Clear(); gatherTargets.Clear(); gatherIssued.Clear(); raidProbeSent = false; initialWorld = null;
         began = phaseStart = EditorApplication.timeSinceStartup;
         Directory.CreateDirectory(Folder); Save("Starting"); EditorApplication.EnterPlaymode();
     }
@@ -83,11 +85,13 @@ public static class PlayableLoopSmoke
                     {
                         var type = i == 1 ? ResourceType.Wood : i == 2 ? ResourceType.Food : ResourceType.Gold;
                         var node = NearestResource(em, home, type);
-                        CommandDataHelper.AddCommandToQueue(em, 1, workers[i], CommandType.TargetTo, targetEntity: node);
+                        gatherTargets[workers[i]] = node;
+                        ScoutOrGather(em, workers[i], node);
                         if (i == 0) { gold = node; initialNode = em.GetComponentData<ResourceNodeData>(gold).Amount; }
                     }
                     Pass("Main bootstrap: two bases, five workers, Gold/Wood/Food"); Next(1); break;
                 case 1:
+                    foreach (var pair in gatherTargets) if (!gatherIssued.Contains(pair.Key)) ScoutOrGather(em, pair.Key, pair.Value);
                     if (Stock(em, ResourceType.Gold) > initialGold && em.GetComponentData<ResourceNodeData>(gold).Amount < initialNode)
                     { Pass("Gather and paid drop-off increased player stock / depleted actual node"); OrderBuild(em, workers[3], "building.barracks"); Next(2); }
                     else Timeout(65, "Gather/drop-off"); break;
@@ -109,7 +113,7 @@ public static class PlayableLoopSmoke
                         if (em.GetComponentData<RevealHeightProperty>(tower).Value + .01f < expected) throw new Exception("Tower reveal clips completed bounds");
                         var probe = Owned<UnitComponent>(em,2).FirstOrDefault(e => em.HasComponent<ShootAttack>(e));
                         if (probe != Entity.Null)
-                        { CommandDataHelper.AddCommandToQueue(em,2,probe,CommandType.TargetTo,targetEntity:tower); raidProbeSent = true; }
+                        { ScoutOrAttack(em, 2, probe, tower); raidProbeSent = true; }
                         Pass("Tower completed; reveal includes transformed mesh bounds"); Train(em, 3); Next(5);
                     }
                     else Timeout(55, "Tower construction"); break;
@@ -151,7 +155,7 @@ public static class PlayableLoopSmoke
                     var enemyArmy = Owned<UnitComponent>(em, 2).Where(e => em.HasComponent<ShootAttack>(e)).ToList();
                     // A paid AI unit approaches the defense to exercise its actual weapons.
                     if (!raidProbeSent && enemyArmy.Count > 0)
-                    { CommandDataHelper.AddCommandToQueue(em, 2, enemyArmy[0], CommandType.TargetTo, targetEntity: tower); raidProbeSent = true; }
+                    { ScoutOrAttack(em, 2, enemyArmy[0], tower); raidProbeSent = true; }
                     Entity threat = Entity.Null; float distance = 45 * 45;
                     var basePosition = em.GetComponentData<LocalTransform>(home).Position;
                     foreach (var candidate in enemyArmy)
@@ -168,7 +172,7 @@ public static class PlayableLoopSmoke
                             float d = math.distancesq(soldierPosition, em.GetComponentData<LocalTransform>(candidate).Position);
                             if (d < immediateDistance) { immediate = candidate; immediateDistance = d; }
                         }
-                        if (elapsed >= 100 && em.Exists(enemyHome)) CommandDataHelper.AddCommandToQueue(em, 1, soldier, CommandType.TargetTo, targetEntity: enemyHome);
+                        if (elapsed >= 100 && em.Exists(enemyHome)) ScoutOrAttack(em, 1, soldier, enemyHome);
                         else if (immediate != Entity.Null) CommandDataHelper.AddCommandToQueue(em, 1, soldier, CommandType.TargetTo, targetEntity: immediate);
                         else if (threat != Entity.Null && elapsed < 100) CommandDataHelper.AddCommandToQueue(em, 1, soldier, CommandType.TargetTo, targetEntity: threat);
                         else if (elapsed >= 100)
@@ -180,7 +184,7 @@ public static class PlayableLoopSmoke
                                 float d = math.distancesq(position, em.GetComponentData<LocalTransform>(candidate).Position);
                                 if (d < closest) { nearby = candidate; closest = d; }
                             }
-                            if (em.Exists(enemyHome)) CommandDataHelper.AddCommandToQueue(em, 1, soldier, CommandType.TargetTo, targetEntity: nearby != Entity.Null ? nearby : enemyHome);
+                            if (em.Exists(enemyHome)) ScoutOrAttack(em, 1, soldier, nearby != Entity.Null ? nearby : enemyHome);
                         }
                         else CommandDataHelper.AddCommandToQueue(em, 1, soldier, CommandType.Move,
                             position: em.GetComponentData<LocalTransform>(tower).Position + new float3(7, 0, 7));
@@ -202,6 +206,25 @@ public static class PlayableLoopSmoke
             }
         }
         catch (Exception error) { Finish(false, error.ToString()); }
+    }
+    private static void ScoutOrGather(EntityManager em, Entity worker, Entity node)
+    {
+        if (!em.Exists(worker) || !em.Exists(node)) return;
+        var position = em.GetComponentData<LocalTransform>(node).Position;
+        if (FogOrderRules.IsVisible(em, 1, node))
+        {
+            CommandDataHelper.AddCommandToQueue(em, 1, worker, CommandType.TargetTo, targetEntity: node, position: position);
+            gatherIssued.Add(worker);
+        }
+        else if (!em.IsComponentEnabled<MoveOverride>(worker))
+            CommandDataHelper.AddCommandToQueue(em, 1, worker, CommandType.Move, position: position);
+    }
+    private static void ScoutOrAttack(EntityManager em, int player, Entity unit, Entity target)
+    {
+        bool visible = FogOrderRules.IsVisible(em, player, target);
+        if (!visible && em.IsComponentEnabled<MoveOverride>(unit)) return;
+        CommandDataHelper.AddCommandToQueue(em, player, unit, visible ? CommandType.TargetTo : CommandType.Move,
+            targetEntity: visible ? target : Entity.Null, position: em.GetComponentData<LocalTransform>(target).Position);
     }
     private static void Train(EntityManager em, int count)
     {

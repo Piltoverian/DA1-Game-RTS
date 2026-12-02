@@ -1,0 +1,22 @@
+PASS - autonomous AI match completed
+Simulation seconds: 729.7
+Winner: 1
+Peak reserved people: 18
+Observed workshops: 1
+Observed vehicles: 1
+AI uses visible targets and normal paid orders.
+Player 1: 145 T, people 13
+Roles Recruit/Combat/Medic/Research 6/5/0/2, mining 0, training 0, working 2, targets 5, aboard 0
+Tech None 0.0s, staff 2, basic True, heavy False
+Barracks: complete True, HP 700
+Headquarters: complete True, HP 1000
+Laboratory: complete True, HP 700
+Player 2: 15 T, people 16
+Roles Recruit/Combat/Medic/Research 5/7/1/2, mining 2, training 0, working 3, targets 5, aboard 0
+Tech None 0.0s, staff 2, basic True, heavy True
+Barracks: complete True, HP 700
+Headquarters: complete True, HP 560
+Laboratory: complete True, HP 700
+Tent: complete False, HP 1
+Workshop: complete True, HP 700
+ERRORS:

@@ -1,0 +1,104 @@
+[
+  {
+    "Id": "AntiTank",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_anti_tank_launcher_model_20261127_texture_865e136c\\Meshy_AI_anti_tank_launcher_model_20261127_texture.fbx",
+    "SHA256": "5A9A661BD7772A74E205A06D02A3AECAF0BDF93205A95B5FAF89B6A2588725E2",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\AntiTank/Model.fbx"
+  },
+  {
+    "Id": "Barracks",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_MilitaryBarracksBuilding_20261127_texture_20e49e45\\Meshy_AI_MilitaryBarracksBuilding_20261127_texture.fbx",
+    "SHA256": "3AFA1CBB233D552F8F960C44ECF95DE6707D73E764561AD19AA7D9C7A9F9BEA7",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Barracks/Model.fbx"
+  },
+  {
+    "Id": "CrystalMine",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_mineral_deposit_asset_20261127_texture_73b1a5f6\\Meshy_AI_mineral_deposit_asset_20261127_texture.fbx",
+    "SHA256": "13780A196EEBB3EE150E6CB474F28B2C3E1B41E3EC67EC617BAC4F56DC74E02C",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\CrystalMine/Model.fbx"
+  },
+  {
+    "Id": "Depot",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_Crystal_Collection_Depot_20261127_texture_93130b1f\\Meshy_AI_Crystal_Collection_Depot_20261127_texture.fbx",
+    "SHA256": "B63BC74B94DF6F10CAFC9367B4DE151AA7A98BC87E95A9CD438FCE781A4FA782",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Depot/Model.fbx"
+  },
+  {
+    "Id": "Headquarters",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_hq_building_20261127_texture_7692018f\\Meshy_AI_military_hq_building_20261127_texture.fbx",
+    "SHA256": "7D1546560F4D38DF9CAAA39F98A001A68F12A3F28B1CAB34A512EF25D7F954A2",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Headquarters/Model.fbx"
+  },
+  {
+    "Id": "Laboratory",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_Military_Field_Research_Lab_20261127_texture_b7fdb5e2\\Meshy_AI_Military_Field_Research_Lab_20261127_texture.fbx",
+    "SHA256": "08AF18087C7D2D2F35486B2A2F5730EC1D0CD0179AC994F3013E6C958977749C",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Laboratory/Model.fbx"
+  },
+  {
+    "Id": "LightVehicle",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_armored_recon_vehicle_3d_20261127_texture_c960bc54\\Meshy_AI_armored_recon_vehicle_3d_20261127_texture.fbx",
+    "SHA256": "B7DB87957A6FD847635A70556E1BE8FD34250DBE0ABEE4D09185E685F651683C",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\LightVehicle/Model.fbx"
+  },
+  {
+    "Id": "Medical",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_medical_station_20261127_texture_de209cc2\\Meshy_AI_military_medical_station_20261127_texture.fbx",
+    "SHA256": "4AAE76DE7748E12B06259F37D96307D92EC11751AC75DF25E5DD02EC9D64FAB6",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Medical/Model.fbx"
+  },
+  {
+    "Id": "MedicBackpack",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_MilitaryMedicalBackpa_1127094931_texture_fbx\\Meshy_AI_MilitaryMedicalBackpa_1127094931_texture.fbx",
+    "SHA256": "158BE3B433101330858899439795629A88D491BE831F83321410CCFFD49237E9",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\MedicBackpack/Model.fbx"
+  },
+  {
+    "Id": "Person",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_Infantry_Recruit_Base_20261127_texture_6fe7b4eb\\Meshy_AI_Infantry_Recruit_Base_20261127_texture.fbx",
+    "SHA256": "00FB2CAEF680E8B300CDA7462E3CA955D7AA84E5964122692E0F81C9054B4978",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Person/Model.fbx"
+  },
+  {
+    "Id": "ResearchBackpack",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_field_backpa_1127094941_texture_fbx\\Meshy_AI_military_field_backpa_1127094941_texture.fbx",
+    "SHA256": "C5CB7A245EE35DEEE5E77CE4D4BB8AF6D2185D484D99110D2BEB7F67E5921FDD",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\ResearchBackpack/Model.fbx"
+  },
+  {
+    "Id": "Rifle",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_modern_assault_rifle_model_20261127_texture_ad81830f\\Meshy_AI_modern_assault_rifle_model_20261127_texture.fbx",
+    "SHA256": "27364F546372D0296283FE1849605895C738EB426716542297E343DAB26A52CF",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Rifle/Model.fbx"
+  },
+  {
+    "Id": "Shovel",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_entrenching_shovel_20261127_texture_60a1d964\\Meshy_AI_military_entrenching_shovel_20261127_texture.fbx",
+    "SHA256": "3C4A193C9987EE2E9DDF4511E8F2E4ADDBA5EEC9DBB57335F2B514371C3F2B5C",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Shovel/Model.fbx"
+  },
+  {
+    "Id": "Tank",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_modern_battle_tank_20261127_texture_ec060519\\Meshy_AI_modern_battle_tank_20261127_texture.fbx",
+    "SHA256": "11080F0651E006DF86DC7C01299456D0A3E1C1226F8D52DC6A71FFD1C69428BA",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Tank/Model.fbx"
+  },
+  {
+    "Id": "Tent",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_assembly_tent_20261127_texture_5ec04ece\\Meshy_AI_military_assembly_tent_20261127_texture.fbx",
+    "SHA256": "6B2CE1A29550C0787AF21EA08309204D018A3FA8BEFDE713ADA48023F9D3F2D1",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Tent/Model.fbx"
+  },
+  {
+    "Id": "Turret",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_RTSGunEmplacement_20261127_texture_ea03f982\\Meshy_AI_RTSGunEmplacement_20261127_texture.fbx",
+    "SHA256": "5F289E776D7752D4D4CC0BC295BEEB488523BFA2BD3A7543091A0770B562E906",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Turret/Model.fbx"
+  },
+  {
+    "Id": "Workshop",
+    "Source": "C:\\Users\\vmt22\\Downloads\\Meshy_AI_military_vehicle_workshop_20261127_texture_57dcd311\\Meshy_AI_military_vehicle_workshop_20261127_texture.fbx",
+    "SHA256": "FD6713F29A4248CAB60FDE9A275001F2D799A2A93EEC195BE59AB61E069944FE",
+    "Model": "Assets\\_Project\\Art\\ModernWarfare\\Models\\Workshop/Model.fbx"
+  }
+]

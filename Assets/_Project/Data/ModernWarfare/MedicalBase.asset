@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a821538914da5a4b89f97bcc823bcfe, type: 3}
+  m_Name: MedicalBase
+  m_EditorClassIdentifier: Assembly-CSharp::BasedSO
+  ID: mw.medical
+  Name: Tram quan y
+  MaxHP: 700
+  VisionRadiusCells: 10
+  Icon: {fileID: 21300000, guid: 2a80e51cd591816429cbee1b55630ca0, type: 3}
+  Prefab: {fileID: 7625297489629590005, guid: ba0fc6a2a5504dd4fb9d2f15e9a9391a, type: 3}
+  WorkRate: 1
+  JobCapacity: 5
+  Abilities: []
+  Jobs: []

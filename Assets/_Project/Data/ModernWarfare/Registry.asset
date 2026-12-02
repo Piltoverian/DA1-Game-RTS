@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 716774ff1dff4e0395070a2368eef0b8, type: 3}
+  m_Name: Registry
+  m_EditorClassIdentifier: Assembly-CSharp::GameDataRegistry
+  Units:
+  - {fileID: 11400000, guid: 1d356fe22a9f2da43b46031831e15692, type: 2}
+  - {fileID: 11400000, guid: 40142c4985acee14b8cdd9bfa9ba74b6, type: 2}
+  - {fileID: 11400000, guid: 1c3982971ba06c344be06680b90dc745, type: 2}
+  Buildings:
+  - {fileID: 11400000, guid: f737a001ddb816b4d9ef30d1a17b1ea7, type: 2}
+  - {fileID: 11400000, guid: 136719a61c6556a439db317d85a66d84, type: 2}
+  - {fileID: 11400000, guid: 24db236fec99a5148b25c5e7e2d59b8b, type: 2}
+  - {fileID: 11400000, guid: 13b3eeb3bac01f04d9c3a8bb4628f0c7, type: 2}
+  - {fileID: 11400000, guid: a7f3fec4c726f94438f008c2152a643d, type: 2}
+  - {fileID: 11400000, guid: 15a333adcde94c34f89eb44fbf583508, type: 2}
+  - {fileID: 11400000, guid: c5da458ba698dad4098ade4510aa4dd6, type: 2}
+  - {fileID: 11400000, guid: 158caef3b682e654b96ddb18c7824dd9, type: 2}
+  Abilities:
+  - {fileID: 11400000, guid: c17de44fca564f646b56cd48ca4f279f, type: 2}
+  - {fileID: 11400000, guid: eb0eaeb5892553442be88868d04a26fc, type: 2}
+  - {fileID: 11400000, guid: ff02395f039fb2d45ba8d9e7ecca61d9, type: 2}
+  - {fileID: 11400000, guid: 846cef3c930898d4bb267be1fc053e87, type: 2}
+  - {fileID: 11400000, guid: d2974b5f826eb9547aa1f1a91dc43616, type: 2}
+  - {fileID: 11400000, guid: 207c29095e81ec84288868ec592d95dd, type: 2}
+  - {fileID: 11400000, guid: 78f707615347c30468ef527659241d62, type: 2}
+  - {fileID: 11400000, guid: 06481da2e4878554da7857aede51dffe, type: 2}
+  Jobs:
+  - {fileID: 11400000, guid: bf4b5577d7557a94e90627884a01fcf3, type: 2}
+  Civs:
+  - {fileID: 11400000, guid: 90c1884201d34bc49a3208edba4fa412, type: 2}
+  - {fileID: 11400000, guid: e26fcc2b0a255b144aa30740be9f138b, type: 2}
+  DefaultWorker: {fileID: 11400000, guid: 1d356fe22a9f2da43b46031831e15692, type: 2}
+  DefaultTownHall: {fileID: 11400000, guid: f737a001ddb816b4d9ef30d1a17b1ea7, type: 2}

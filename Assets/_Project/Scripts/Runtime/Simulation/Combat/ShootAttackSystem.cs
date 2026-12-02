@@ -210,6 +210,12 @@ public partial struct ShootAttackSystem : ISystem
                     unit.ValueRO.PlayerID,
                     entity
                 );
+                if (state.EntityManager.HasComponent<ModernWarfare.ModernVisualShot>(entity))
+                {
+                    var visual = state.EntityManager.GetComponentData<ModernWarfare.ModernVisualShot>(entity);
+                    visual.Sequence++; visual.Time = SystemAPI.Time.ElapsedTime;
+                    state.EntityManager.SetComponentData(entity, visual);
+                }
             }
         }
         ecb.Playback(state.EntityManager);
@@ -374,10 +380,14 @@ public partial struct ShootAttackSystem : ISystem
             ecb,
             projectileEntity,
             projectilePrefab,
-            weapon,
+            AdjustModernDamage(state.EntityManager, weapon, shooterEntity, targetEntity),
             shooterEntity,
             shooterPlayerID
         );
+    }
+    private static WeaponDefinitionBlob AdjustModernDamage(EntityManager em, WeaponDefinitionBlob weapon, Entity source, Entity target)
+    {
+        weapon.Damage *= ModernWarfare.ModernRules.DamageMultiplier(em, source, target); return weapon;
     }
 
     private void ApplyProjectileTransform(
