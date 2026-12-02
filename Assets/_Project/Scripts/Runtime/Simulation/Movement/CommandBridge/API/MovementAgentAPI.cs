@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Collections;
 public enum TargetChangeResult
 {
     Success,
@@ -98,9 +97,18 @@ public static class MovementAgentAPI
 
     public static void PauseAgent(EntityManager entityManager, Entity agentEntity)
     {
-        using var ecb = new EntityCommandBuffer(Allocator.Temp);
-        PauseAgent(entityManager, agentEntity, ecb);
-        ecb.Playback(entityManager);
+        if (!entityManager.HasComponent<MovementAgentComponent>(agentEntity)) return;
+
+        // Pausing only changes existing data and can run inside an entity query.
+        var agent = entityManager.GetComponentData<MovementAgentComponent>(agentEntity);
+        if (entityManager.HasComponent<MovementSteeringComponent>(agentEntity))
+        {
+            var steering = entityManager.GetComponentData<MovementSteeringComponent>(agentEntity);
+            StopAgent(ref agent, ref steering, MovementStopReason.Paused);
+            entityManager.SetComponentData(agentEntity, steering);
+        }
+        else StopAgent(ref agent, MovementStopReason.Paused);
+        entityManager.SetComponentData(agentEntity, agent);
     }
 
     public static void ResumeAgent(EntityManager entityManager, Entity agentEntity, EntityCommandBuffer ecb)
