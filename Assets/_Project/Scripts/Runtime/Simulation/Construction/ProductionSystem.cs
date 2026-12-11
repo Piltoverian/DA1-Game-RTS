@@ -19,8 +19,6 @@ public partial struct ProductionSystem : ISystem
         if (!ServerMatch.isGamePlayCanRun(ref state)) return;
         if (SystemAPI.TryGetSingleton<PlayerBootstrapState>(out var bootstrap) && bootstrap.Phase != PlayerBootstrapPhase.Ready) return;
         var em = state.EntityManager;
-        var ecb = new EntityCommandBuffer(Allocator.Temp);
-        using var reservedExits = new NativeList<float3>(Allocator.Temp);
         List<(Entity Player, FixedString64Bytes TechID, TechEffect[] Effects)> completedResearch = null;
         foreach (var pending in SystemAPI.Query<DynamicBuffer<PlayerPendingTech>>())
         {
@@ -30,6 +28,10 @@ public partial struct ProductionSystem : ISystem
                     pending.RemoveAt(i);
             }
         }
+        using (var ecb = new EntityCommandBuffer(Allocator.Temp))
+        {
+            using (var reservedExits = new NativeList<float3>(Allocator.Temp))
+            {
         foreach (var (production, transform, owner, work, health, entity) in
             SystemAPI.Query<RefRW<ProductionData>, RefRO<LocalTransform>, RefRO<EntityOwner>, RefRO<EntityWork>, RefRO<EntityHealth>>().WithEntityAccess())
         {
@@ -102,8 +104,10 @@ public partial struct ProductionSystem : ISystem
             }
             ProductionJobs.RemoveFirst(em, entity, false);
         }
-        ecb.Playback(em); ecb.Dispose();
-        // Conduct may make structural changes. No query iteration, ECB playback or buffer references remain in use here.
+        }
+        ecb.Playback(em);
+        }
+
         if (completedResearch == null) return;
         foreach (var completion in completedResearch)
         {
@@ -122,6 +126,7 @@ public partial struct ProductionSystem : ISystem
 
             }
         }
+        // Conduct may make structural changes. No query iteration, ECB playback or buffer references remain in use here.
     }
 
     private static bool TryGetResearchEffects(EntityManager em, ProductionQueueElement item, out TechEffect[] effects)

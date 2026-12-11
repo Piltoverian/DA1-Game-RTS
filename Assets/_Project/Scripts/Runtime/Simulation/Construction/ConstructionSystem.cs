@@ -1,7 +1,9 @@
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 using Unity.Rendering;
+using UnityEngine;
 
 
 
@@ -11,7 +13,7 @@ public struct RevealHeightProperty : IComponentData
     public float Value;
 }
 
-[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation | WorldSystemFilterFlags.LocalSimulation)]
+[WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation | WorldSystemFilterFlags.LocalSimulation|WorldSystemFilterFlags.ClientSimulation)]
 [BurstCompile]
 [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
 public partial struct ConstructionSystem : ISystem
@@ -22,7 +24,6 @@ public partial struct ConstructionSystem : ISystem
         state.RequireForUpdate<EndFixedStepSimulationEntityCommandBufferSystem.Singleton>();
     }
 
-    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         if (!ServerMatch.isGamePlayCanRun(ref state)) return;
@@ -54,30 +55,33 @@ public partial struct ConstructionSystem : ISystem
             float progress = math.saturate(buildingState.ValueRO.CompletedWork / totalWork);
             float baseHeight = transformLookup.HasComponent(entity) ? transformLookup[entity].Position.y : 0f;
             float revealValue = baseHeight + math.lerp(-10f, 10f, progress);
-            if (boundsLookup.HasComponent(entity))
+            if (!World.DefaultGameObjectInjectionWorld.IsServer())
             {
-                float4x4 modelToWorld = transformLookup.HasComponent(entity) ? transformLookup[entity].ToMatrix() : float4x4.identity;
-                if (modelLookup.HasComponent(entity)) modelToWorld = math.mul(modelToWorld, modelLookup[entity].Value);
-                revealValue = ConstructionRevealMath.Height(boundsLookup[entity], modelToWorld, progress);
-            }
-
-            SetRevealHeight(entity, revealValue, ref revealLookup, ecb);
-
-            if (linkedEntityLookup.HasBuffer(entity))
-            {
-                DynamicBuffer<LinkedEntityGroup> linkedEntities = linkedEntityLookup[entity];
-
-                for (int i = 0; i < linkedEntities.Length; i++)
+                if (boundsLookup.HasComponent(entity))
                 {
-                    Entity linkedEntity = linkedEntities[i].Value;
-                    if (linkedEntity == entity) continue;
-                    if (!materialMeshLookup.HasComponent(linkedEntity)) continue;
+                    float4x4 modelToWorld = transformLookup.HasComponent(entity) ? transformLookup[entity].ToMatrix() : float4x4.identity;
+                    if (modelLookup.HasComponent(entity)) modelToWorld = math.mul(modelToWorld, modelLookup[entity].Value);
+                    revealValue = ConstructionRevealMath.Height(boundsLookup[entity], modelToWorld, progress);
+                }
 
-                    SetRevealHeight(linkedEntity, revealValue, ref revealLookup, ecb);
+                SetRevealHeight(entity, revealValue, ref revealLookup, ecb);
+
+                if (linkedEntityLookup.HasBuffer(entity))
+                {
+                    DynamicBuffer<LinkedEntityGroup> linkedEntities = linkedEntityLookup[entity];
+
+                    for (int i = 0; i < linkedEntities.Length; i++)
+                    {
+                        Entity linkedEntity = linkedEntities[i].Value;
+                        if (linkedEntity == entity) continue;
+                        if (!materialMeshLookup.HasComponent(linkedEntity)) continue;
+
+                        SetRevealHeight(linkedEntity, revealValue, ref revealLookup, ecb);
+                    }
                 }
             }
 
-            if (progress >= 1f)
+            if (progress >= 1f - 0.000001f)
             {
                 if (buildingState.ValueRO.Phase != ConstructionPhase.Completed)
                 {

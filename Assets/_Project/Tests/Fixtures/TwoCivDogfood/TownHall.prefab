@@ -152,7 +152,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingAuthoring
   buildingDef: {fileID: 11400000, guid: 91d0a124679aca14cb65b2d249aa2908, type: 2}
   initialHealth: -1
-  initialConstructionProgress: 1
+  initialConstructionProgress: 0
 --- !u!114 &4195059132925248615
 MonoBehaviour:
   m_ObjectHideFlags: 0
