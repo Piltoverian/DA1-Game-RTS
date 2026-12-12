@@ -1,0 +1,1 @@
+PASS 11 faction-B tent assertions (isolated ECS); faction-A recovery is covered by vehicle checks.

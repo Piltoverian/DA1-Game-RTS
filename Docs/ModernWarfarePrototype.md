@@ -4,7 +4,7 @@ Design source: Modern Warfare RTS GDD.docx v1.1 (26 November 2026), read before 
 
 ## Launch
 
-Use Unity **6000.3.13f1**, open `Assets/_Project/Scenes/ModernWarfare.unity`, and press Play. Select A/B independently for both sides (mirror matches supported), enable AI and start. Each side starts with a completed HQ and barracks, 12 recruits and 600 crystal. Destroy every completed enemy HQ to win. Unfinished HQs do not prevent defeat; simultaneous loss draws. The end screen offers replay and faction selection.
+Use Unity **6000.3.13f1**, open `Assets/_Project/Scenes/ModernWarfare.unity`, and press Play. Select A/B independently for both sides (mirror matches supported), enable AI and start. Each side starts with a completed HQ and barracks and 12 recruits. The active faster-demo preset gives 1800 crystal; the original GDD preset gives 600. See `ModernWarfareDemoPacing.md` for the active timing changes. Destroy every completed enemy HQ to win. Unfinished HQs do not prevent defeat; simultaneous loss draws. The end screen offers replay and faction selection.
 
 The scene, SubScene, registry, data and prefabs use separate ModernWarfare paths. Main remains the older Gold/Wood/Food demo. **Tools > Modern Warfare > 1. Prepare prototype scene** regenerates modern content from existing assets and proposed defaults; use intentionally because it resets generated content. Normal play does not require regeneration.
 
@@ -16,6 +16,7 @@ The scene, SubScene, registry, data and prefabs use separate ModernWarfare paths
 - Select people to see HP, profession, task, training and carried crystal in the right panel. Career buttons send the same person to an owned barracks or eligible forward tent. Time starts after arrival. Cancel preserves the old profession and loses the fee.
 - Select a mine or staffed building to allocate eligible idle people. Direct orders, training, fighting and vehicle occupants are protected. Allow allocation releases direct-order protection.
 - People approaching facilities route to a free standing position and replan when stalled. Unassigned idle allies may step aside to open a blocked entrance; protected direct orders and active jobs are not taken over. Construction uses the same approach logic in the modern scene.
+- Completed career orders release their protection so idle graduates can take allocated jobs or step aside. Active training and ordinary direct move/attack orders remain protected.
 - Select a lab to research/cancel. One shared technology queue; up to three actual researchers contribute across owned labs.
 - Select a workshop to allocate Combat makers, manufacture empty vehicles, or select repair mode. Makers remain at the workshop and are separate from drivers.
 - Select Combat people to board an empty owned vehicle. They approach and reserve seats. Select the vehicle to exit safely. The original people return; no cloning. Empty vehicles cannot move or fire; a one-person tank moves at half speed without firing.
@@ -30,7 +31,7 @@ The scene, SubScene, registry, data and prefabs use separate ModernWarfare paths
 | Area | Local implementation |
 |---|---|
 | Movement/combat | Existing ECS, flow-field/ORCA, projectiles/HP/death; profession and crew gates; attack-move |
-| Economy | Crystal only (legacy Gold enum internally), 10/load, 15 seconds, six active miners per mine; 6000 home stock and 4000 other nodes |
+| Economy | Crystal only (legacy Gold enum internally), 10/load, six active miners per mine; 6000 home stock and 4000 other nodes. Active demo: 6s/load; GDD preset: 15s/load |
 | Interruptions | Depleted/unreachable mine stops with feedback, no automatic alternate mine; cargo retained while no valid depot exists |
 | Construction/recruitment | Paid placement and recruitment, one contributing builder, 75% construction cancellation refund |
 | Population | 50 including paid recruit queues and vehicle occupants; equipment itself costs no population |
@@ -49,16 +50,15 @@ The scene, SubScene, registry, data and prefabs use separate ModernWarfare paths
 
 Implementation presence is separate from acceptance. See retained test reports for actual scenarios completed.
 
-## Data and temporary art
+## Data and presentation
 
 `Assets/_Project/Data/ModernWarfare/Rules.asset` centralizes costs/times/staffing/faction proposals. Separate unit/building definitions and registry preserve the old demo. Unspecified HP, speed, range and vision values are explicitly trial settings in ModernWarfareConfig.
 
 Unity/packages/pipeline were not upgraded. URP 17.3, Entities 1.4.5, NetCode 1.14.3 and Physics 1.4.5 remain installed. No external assets were downloaded or bought.
 
-- People use Worker visuals and existing projectiles.
-- HQ/barracks/depot use existing buildings, materials and icons. Lab/workshop/medical/tent reuse barracks visuals; turret uses DefenseTower.
-- Light/tank bodies are primitives on compatible gameplay roots. Crystal uses TempGold.
-- Terrain, selection rings, HP bars and command dock are reused. Modern HUD is prototype IMGUI with ASCII Vietnamese for font compatibility.
+- The modern gameplay roots retain the old project's simulation components but now use the supplied Meshy visual models, URP materials and generated profession/equipment icons. All twelve gameplay prefabs have installed visual children; see `ModernWarfareModels.md` and `ModernWarfareUIArt.md`.
+- Procedural poses animate the supplied static meshes and mechanical parts; the original FBXs have no humanoid rig or animation clips. See `ModernWarfareAnimation.md` for presentation limitations and replacement guidance.
+- Terrain, selection rings, HP bars and command dock are reused. Modern HUD remains prototype IMGUI with ASCII Vietnamese for font compatibility.
 
 Replace only visual children. Preserve the gameplay root, authoring, ownership, HP, movement and task components. Rebind explicit model/collider/selection/muzzle/entry/exit/HP references when needed; verify footprints and movement diameter. Model names and animations do not drive gameplay. Replacing visuals must not recreate people, change owner, or reset HP/profession/crew.
 
@@ -83,3 +83,15 @@ Not yet accepted: 30–45 minute balance, 45-minute soak, formal map symmetry/tw
 ## Reserved C
 
 No C menu, asset or gameplay is enabled. Future extension can add a CivDef sharing the baseline, two-person turret reservation, eight-second fortify transition and 25% incoming damage reduction while fully staffed, with corresponding UI/tests. No profession levels are needed.
+
+## 11 December merge follow-up
+
+See `ModernWarfarePostMergePlan.md` for the audit of merged PvP changes and the remaining modern network integration. Current evidence is retained with `ModernWarfare-postmerge-*` names to distinguish it from November reports. Construction client rendering uses its own world and does not change authoritative construction phases. No player build was exported.
+
+## Windows playtest export — 12 December 2026
+
+At the user's request, a Windows x64 development build is available at `Builds/ModernWarfare/ModernWarfare.exe`, packaged as `Builds/ModernWarfare-Windows-x64-demo-20261212.zip`. Extract the entire archive and keep the executable beside its Data folder, Mono runtime and UnityPlayer.dll. `HUONG-DAN.txt` contains controls and the demo flow.
+
+Build succeeded with zero errors and five warnings. Fixed a player compilation failure by replacing editor-only `SubScene.AllSubScenes` enumeration with the runtime-supported object lookup. Normal Burst AOT compilation exhausted available C-drive space; the successful export retains Burst using SSE2 and FastCompilation. The build helper restores the project's prior Burst settings after exporting. Gameplay rules and the existing 1800-crystal demo preset are unchanged.
+
+The standalone executable reached faction selection. Windows displayed a firewall permission prompt, which requires the user to handle; entering a standalone match was not verified in this run. Editor integrated gameplay evidence remains separate. This is a local AI playtest export, not completed two-client Modern Warfare PvP acceptance. Build summary: `Docs/Validation/ModernWarfare-windows-build-20261212.txt`.

@@ -1,0 +1,1 @@
+PASS: NetworkingProtocolChecks aggregate (identity/authority, seed, rejoin, world lifetime, incremental placement, shared placement, timing, catalog, neutral memory and terrain staging). Isolated fixtures; not a two-client acceptance.

@@ -91,6 +91,17 @@ public static class ModernWarfareChecks
         Check(!ModernRules.AllowCommand(em, new CommandQueueElement { sourceEntity = person, Type = CommandType.Build, PlayerId = 1 }), "Combat profession cannot build.");
         Check(ModernRules.AllowCommand(em, new CommandQueueElement { sourceEntity = person, Type = CommandType.Move, PlayerId = 1 }), "Direct movement remains available.");
         Check(em.GetComponentData<Person>(person).DirectOrder, "Direct orders protect against automatic assignment.");
+        em.AddComponentData(facility, LocalTransform.Identity); em.AddComponent<BlockageData>(facility);
+        em.AddComponent<MoveOverride>(person); em.SetComponentEnabled<MoveOverride>(person, false);
+        em.AddComponentData(person, new MovementSteeringComponent { stoppingDistance = .1f });
+        em.SetComponentData(person, new Person { Profession = Profession.Recruit, TrainingFor = Profession.Combat,
+            Assignment = Assignment.Training, DirectOrder = true, Facility = facility, Remaining = 2, ApproachStoppingDistance = .6f });
+        world.SetTime(new Unity.Core.TimeData(1, 1));
+        var careerSystem = world.GetOrCreateSystem<ModernPersonSystem>(); careerSystem.Update(world.Unmanaged);
+        Check(em.GetComponentData<Person>(person).DirectOrder && !ModernApproach.CanYield(em, person, 1), "An unfinished career order stays protected.");
+        careerSystem.Update(world.Unmanaged);
+        Check(em.GetComponentData<Person>(person).Profession == Profession.Combat && ModernApproach.CanYield(em, person, 1), "A completed career releases protection so an idle graduate can yield or take a new job.");
+        Check(em.GetComponentData<MovementSteeringComponent>(person).stoppingDistance == .6f, "Completing a career restores the person's normal stopping distance.");
     }
     static void Bases()
     {

@@ -17,8 +17,10 @@ public static class ModernWarfareSmoke
 {
     const string Key = "ModernWarfare.Smoke";
     static int phase;
-    static double started, phaseStarted, next;
+    static double started, phaseStarted, next, nextReport;
+    static string snapshot = "";
     static float balance;
+    static int startingCrystal => AssetDatabase.LoadAssetAtPath<ModernWarfareConfig>(ModernWarfareSetup.Folder + "/Rules.asset").StartingCrystal;
     static Entity home, enemy, barracks, depot, builder, mine;
     static bool gatherIssued;
     static ulong completedWorld;
@@ -38,11 +40,11 @@ public static class ModernWarfareSmoke
         for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
             if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("Unsaved scene present; save it before running the smoke.");
         EditorSceneManager.OpenScene(ModernWarfareSetup.ScenePath);
-        phase = 0; army.Clear(); miners.Clear(); gatherIssued = false; passed.Clear(); errors.Clear(); started = phaseStarted = EditorApplication.timeSinceStartup;
+        phase = 0; army.Clear(); miners.Clear(); gatherIssued = false; snapshot = ""; nextReport = 0; passed.Clear(); errors.Clear(); started = phaseStarted = EditorApplication.timeSinceStartup;
         SessionState.SetBool(Key, true); Save("RUNNING"); EditorApplication.EnterPlaymode();
     }
     static void Save(string status) => File.WriteAllText(ModernWarfareTools.Folder + "/smoke.txt",
-        status + "\nPhase: " + phase + "\n" + string.Join("\n", passed) + "\nERRORS:\n" + string.Join("\n", errors));
+        status + "\nPhase: " + phase + "\n" + string.Join("\n", passed) + "\n" + snapshot + "\nERRORS:\n" + string.Join("\n", errors));
     static void Advance(string message) { passed.Add(message); phase++; phaseStarted = EditorApplication.timeSinceStartup; Save("RUNNING"); }
     static void Tick()
     {
@@ -72,11 +74,23 @@ public static class ModernWarfareSmoke
             using var peopleQ = em.CreateEntityQuery(typeof(Person), typeof(EntityOwner), typeof(LocalTransform));
             using var allPeople = peopleQ.ToEntityArray(Allocator.Temp);
             var people = allPeople.Where(e => em.GetComponentData<EntityOwner>(e).PlayerID == 1 && ModernRules.Alive(em, e)).ToArray();
+            if (phase > 0 && EditorApplication.timeSinceStartup >= nextReport)
+            {
+                nextReport = EditorApplication.timeSinceStartup + 10;
+                snapshot = $"Simulation {Time.timeSinceLevelLoad:0.0}s, living people {people.Length}";
+                foreach (var actor in army)
+                {
+                    if (!em.Exists(actor)) continue;
+                    var job = em.GetComponentData<Person>(actor); var agent = em.GetComponentData<MovementAgentComponent>(actor);
+                    snapshot += $"\nPerson {actor.Index}: {job.Profession}/{job.Assignment}, {job.Remaining:0.0}s, position {em.GetComponentData<LocalTransform>(actor).Position}, {agent.hastarget}/{agent.stopReason}, {job.Status}";
+                }
+                Save("RUNNING");
+            }
             if (phase == 0)
             {
                 if (people.Length != 12) throw new InvalidOperationException("Expected 12 initial recruits, got " + people.Length);
                 PlayerContextHelper.GetPlayerResourceByType(em, 1, ResourceType.Gold, out balance);
-                if (balance != 600) throw new InvalidOperationException("Expected 600 initial crystals, got " + balance);
+                if (balance != startingCrystal) throw new InvalidOperationException($"Expected {startingCrystal} initial crystals, got {balance}");
                 using var bases = em.CreateEntityQuery(typeof(MainBaseTag), typeof(EntityOwner));
                 using var homes = bases.ToEntityArray(Allocator.Temp);
                 home = homes.First(e => em.GetComponentData<EntityOwner>(e).PlayerID == 1);
@@ -94,7 +108,7 @@ public static class ModernWarfareSmoke
                 builder = people[6]; army.AddRange(people.Skip(7).Take(5));
                 var offer = em.GetBuffer<ProductionElement>(barracks)[0];
                 CommandDataHelper.AddCommandToQueue(em, 1, barracks, CommandType.Progression, progression: offer.JobReference);
-                Advance("PASS: bootstrap: 12 people, 600 T, completed HQ and barracks, 6000 T home mine.");
+                Advance($"PASS: bootstrap: 12 people, {startingCrystal} T, completed HQ and barracks, 6000 T home mine.");
             }
             else if (phase == 1)
             {
@@ -148,8 +162,8 @@ public static class ModernWarfareSmoke
             {
                 if (world.SequenceNumber == completedWorld) return;
                 PlayerContextHelper.GetPlayerResourceByType(em, 1, ResourceType.Gold, out float freshBalance);
-                if (people.Length != 12 || freshBalance != 600 || ModernRules.Finished(em)) throw new InvalidOperationException("Restart did not produce a fresh match.");
-                Advance("PASS: restart disposed the completed world and restored 12 recruits / 600 T with a fresh result.");
+                if (people.Length != 12 || freshBalance != startingCrystal || ModernRules.Finished(em)) throw new InvalidOperationException("Restart did not produce a fresh match.");
+                Advance($"PASS: restart disposed the completed world and restored 12 recruits / {startingCrystal} T with a fresh result.");
                 SessionState.SetBool(Key, false); Time.timeScale = 1;
                 Save(errors.Count == 0 ? "PASS - paid loop completed" : "FAIL - runtime errors logged");
                 if (Application.isBatchMode) EditorApplication.Exit(errors.Count == 0 ? 0 : 1);

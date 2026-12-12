@@ -1,0 +1,9 @@
+Succeeded
+Errors: 0
+Warnings: 5
+Bytes: 504923174
+Windows x64 / Mono / Development / Burst SSE2 FastCompilation.
+Standalone startup: reached faction selection; Windows firewall permission prompt awaits user handling. In-match standalone interaction not verified.
+Archive validated for executable, UnityPlayer, Mono, Burst DLL and streamed entity scenes.
+Archive bytes: 250295406
+Archive SHA256: 0D15198B881FC259B66511AC9B859EFB1C328E89DC94A445C8996884C0443664

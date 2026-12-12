@@ -1,0 +1,1 @@
+PASS 20 facility approach assertions (occupied corner, collision-free detour, original work range, navigation edges and blocked route).

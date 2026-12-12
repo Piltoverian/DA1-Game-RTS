@@ -1,0 +1,1 @@
+PASS 22 assertions; isolated ECS rule checks (not full Play Mode/PvP).

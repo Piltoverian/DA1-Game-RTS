@@ -385,6 +385,16 @@ public partial struct BuilderSystem : ISystem
         builder.ValueRW.TargetConstructionSite = Entity.Null;
         builder.ValueRW.KnownTarget = default;
         em.SetComponentEnabled<BuilderComponent>(entity, false);
+        if (em.HasComponent<ModernWarfare.Person>(entity))
+        {
+            var person = em.GetComponentData<ModernWarfare.Person>(entity);
+            person.Assignment = ModernWarfare.Assignment.Idle;
+            person.DirectOrder = false;
+            person.Facility = Entity.Null;
+            person.Arrived = false;
+            person.Status = "Da ket thuc cong viec xay";
+            em.SetComponentData(entity, person);
+        }
     }
 
     private static void RestoreStoppingDistance(EntityManager em, RefRW<BuilderComponent> builder, Entity entity)

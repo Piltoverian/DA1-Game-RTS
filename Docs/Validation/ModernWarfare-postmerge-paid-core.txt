@@ -1,0 +1,16 @@
+PASS - paid loop completed
+Phase: 7
+PASS: bootstrap: 12 people, 1800 T, completed HQ and barracks, 6000 T home mine.
+PASS: paid recruitment spawned one person; crystals mined, carried and deposited.
+PASS: paid depot placement, approach, construction and completion.
+PASS: five original people arrived and trained; population remained 13.
+PASS: army traversed the map and revealed the enemy HQ before attack.
+PASS: projectile damage destroyed the final HQ; authoritative result is victory.
+PASS: restart disposed the completed world and restored 12 recruits / 1800 T with a fresh result.
+Simulation 125.0s, living people 13
+Person 304: Combat/DirectOrder, 0.0s, position float3(-41.43029f, 1.020621f, 0.6293356f), True/None, 
+Person 321: Combat/DirectOrder, 0.0s, position float3(-42.86626f, 1.020621f, -0.3989453f), False/Paused, 
+Person 338: Combat/DirectOrder, 0.0s, position float3(-44.3834f, 1.020621f, -0.2736109f), False/Paused, 
+Person 355: Combat/DirectOrder, 0.0s, position float3(-40.17707f, 1.020621f, -0.7463564f), False/Paused, 
+Person 558: Combat/DirectOrder, 0.0s, position float3(-41.23321f, 1.020621f, -0.4863628f), False/Paused, 
+ERRORS:

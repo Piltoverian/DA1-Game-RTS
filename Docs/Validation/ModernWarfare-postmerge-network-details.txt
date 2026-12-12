@@ -1,0 +1,11 @@
+Multiplayer networking checks passed: 37 assertions.
+Server seed boundary checks passed.
+Rejoin networking checks passed: 45 assertions.
+Rejoin world lifetime checks passed: 8 assertions.
+Incremental building checks passed: immediate enqueue, late join, dedup, supersession, terminal state and quota isolation.
+Shared build placement checks passed: 18 assertions.
+Protocol timing checks passed: 46 assertions.
+World presentation catalog checks passed: 14 assertions.
+Neutral memory checks passed: 216 assertions.
+Staged terrain checks passed: 18 assertions.
+Networking protocol checks passed.

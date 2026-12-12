@@ -65,6 +65,10 @@ namespace ModernWarfare
                             {
                                 p.AntiTank = p.EquipmentTraining;
                                 p.EquipmentTraining = false; p.Profession = p.TrainingFor; p.Assignment = Assignment.Idle;
+                                // The career order is complete. Idle graduates may be allocated
+                                // or step aside, while unfinished training remains protected.
+                                p.DirectOrder = false;
+                                ModernApproach.RestoreStoppingDistance(em, e, ref p);
                                 p.Facility = Entity.Null; p.Arrived = false; p.Status = "Huan luyen xong";
                             }
                         }

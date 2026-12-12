@@ -55,7 +55,7 @@ public class TerrainMapRenderer : MonoBehaviour
             if(!world.IsCreated||(!world.IsClient()&&!world.IsServer())||sceneWorlds.Contains(world)
                 ||world.GetExistingSystem<SceneSystem>().Equals(default(SystemHandle)))continue;
             bool found=false;
-            foreach(var subScene in SubScene.AllSubScenes){
+            foreach(var subScene in FindObjectsByType<SubScene>(FindObjectsSortMode.None)){
                 if(!subScene||!subScene.isActiveAndEnabled||!subScene.AutoLoadScene||subScene.gameObject.scene!=gameObject.scene)continue;
                 found=true;
                 if(SceneSystem.GetSceneEntity(world.Unmanaged,subScene.SceneGUID)!=Entity.Null)continue;

@@ -1,0 +1,41 @@
+PASS - paid work and vehicle loop completed
+Phase: 9
+PASS: paid career orders and laboratory construction issued; no resources or progress injected.
+PASS: laboratory completed, actual trained researcher assigned, basic mechanization paid.
+PASS: staffed research completed and unlocked paid workshop construction.
+PASS: workshop completed, maker assigned and light vehicle paid.
+PASS: staffed manufacture produced an empty vehicle; separate crew reservation issued.
+PASS: driver physically arrived and boarded; maker stayed at workshop and population remained 12; safe exit began.
+PASS: same original driver exited safely and reserved a seat again.
+PASS: same driver completed a second physical boarding; attack-move order issued for crewed vehicle.
+PASS: crewed vehicle moved at least 3 metres; population stayed 12 through manufacture/boarding/exit/reboarding.
+Simulation 145.0s | Funds 1315 | Research None 0.0s, staff 1, basic True
+Researcher: Working, arrived True, Dang lam viec
+Position float3(48.50148f, 1.020621f, -1.865729f), move False applied True goal float3(48.66f, 1.020621f, -1.875f), agent False/Paused, resolved float3(48.66f, 1.020621f, -1.875f)
+Lab float3(53.75f, 1.020621f, 1.25f), bounds float2(-3.75f, -3.75f) / float2(3.75f, 3.75f)
+Velocity float3(0f, 0f, 0f), preferred float3(0f, 0f, 0f), radius 0.46875, stop 0.1, neighbors 0, stuck 0.0
+Actor 287: Idle, arrived False, position float3(56.80561f, 1.020621f, 6.639039f), Dang cho dong doi nhuong loi
+Builder: Idle, enabled False, target Entity.Null, moving False/Paused
+Actor 321: Working, arrived True, position float3(59.36783f, 1.020621f, 6.498207f), Dang lam viec
+Actor 338: Boarding, arrived False, position float3(62.64775f, 1.020621f, 15.28566f), Dang den xe / Ghe da giu
+Vehicle float3(66.875f, 1.020621f, 1.875f), radius 1.25, driver distance 14.061, boarding -1.00s
+Near driver 575: float3(63.03288f, 1.020621f, 18.98073f), DirectOrder, protected True
+Near driver 609: float3(61.7738f, 1.020621f, 18.09119f), DirectOrder, protected True
+Near driver 270: float3(62.77242f, 1.020621f, 17.62457f), DirectOrder, protected True
+Near driver 250: float3(63.73801f, 1.020621f, 16.35879f), DirectOrder, protected True
+Grid origin float3(-80f, -1.110223E-16f, -80f), size 1.25, worker cell int2(102, 62), goal clear True, direct clear True
+Flow cost 0, direction float2(0f, 0f)
+####.##
+####.##
+####.##
+.....##
+.......
+.......
+.......
+Miner 575: ReturningDepot, cargo 10, enabled True, 
+Miner 592: Gathering, cargo 0, enabled True, 
+Miner 609: ReturningDepot, cargo 10, enabled True, 
+Miner 627: Gathering, cargo 0, enabled True, 
+Miner 250: GoingToNode, cargo 0, enabled True, 
+Miner 270: ReturningDepot, cargo 10, enabled True, 
+ERRORS:

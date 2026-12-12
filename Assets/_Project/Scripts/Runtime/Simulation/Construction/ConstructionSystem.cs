@@ -1,9 +1,7 @@
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.NetCode;
 using Unity.Rendering;
-using UnityEngine;
 
 
 
@@ -24,9 +22,14 @@ public partial struct ConstructionSystem : ISystem
         state.RequireForUpdate<EndFixedStepSimulationEntityCommandBufferSystem.Singleton>();
     }
 
+    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (!ServerMatch.isGamePlayCanRun(ref state)) return;
+        var flags = state.WorldUnmanaged.Flags;
+        bool client = (flags & WorldFlags.GameClient) == WorldFlags.GameClient;
+        bool server = (flags & WorldFlags.GameServer) == WorldFlags.GameServer;
+        // Clients render replicated progress; only local/server worlds own phase transitions.
+        if (!client && !ServerMatch.isGamePlayCanRun(ref state)) return;
         EntityCommandBuffer ecb = SystemAPI
             .GetSingleton<EndFixedStepSimulationEntityCommandBufferSystem.Singleton>()
             .CreateCommandBuffer(state.WorldUnmanaged);
@@ -55,7 +58,7 @@ public partial struct ConstructionSystem : ISystem
             float progress = math.saturate(buildingState.ValueRO.CompletedWork / totalWork);
             float baseHeight = transformLookup.HasComponent(entity) ? transformLookup[entity].Position.y : 0f;
             float revealValue = baseHeight + math.lerp(-10f, 10f, progress);
-            if (!World.DefaultGameObjectInjectionWorld.IsServer())
+            if (!server)
             {
                 if (boundsLookup.HasComponent(entity))
                 {
@@ -81,6 +84,7 @@ public partial struct ConstructionSystem : ISystem
                 }
             }
 
+            if (client) continue;
             if (progress >= 1f - 0.000001f)
             {
                 if (buildingState.ValueRO.Phase != ConstructionPhase.Completed)

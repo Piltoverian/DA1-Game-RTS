@@ -1,0 +1,1 @@
+PASS 20 staffing/research/medic assertions (isolated ECS).
